@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Akademik Erişim Ağı - Veri Girişi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-top: 60px;
+            background-color: #f8f9fa;
+        }
+        /* Navbar'daki responsive sıkışma sorununu çözmek için KRİTİK CSS */
+        .navbar-brand-group {
+            display: flex;
+            align-items: center;
+            width: 100%; /* Mobil cihazda tam genişlik kullan */
+        }
+        .btn-group-lang {
+            flex-shrink: 0; /* Dil butonlarının küçülmesini engelle */
+        }
+        .navbar-brand {
+            font-size: 1.4rem;
+            white-space: nowrap; /* Başlığın tek satırda kalmasını dene */
+            overflow: hidden;
+            text-overflow: ellipsis; /* Taşarsa üç nokta koy */
+        }
+        /* Form stilleri */
+        .form-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .lang-active {
+            font-weight: 600;
+        }
+        /* Bağlantı satırları için mobil düzenleme */
+        @media (max-width: 576px) {
+            .col-sm-5, .col-sm-3, .col-sm-4 {
+                width: 100% !important; /* Mobil cihazda her alanı tam genişlik yap */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+        <div class="container-fluid">
+            
+            <div class="navbar-brand-group">
+                <div class="btn-group me-3 btn-group-lang" role="group" aria-label="Language switch">
+                    <button id="btn-tr" type="button" class="btn btn-sm btn-outline-primary" onclick="setLang('tr')">TR</button>
+                    <button id="btn-en" type="button" class="btn btn-sm btn-outline-secondary" onclick="setLang('en')">EN</button>
+                </div>
+                <a class="navbar-brand text-dark fw-bold" href="#" data-i18n="brand">🤝 Akademik Erişim Ağı</a>
+            </div>
+            <div class="d-none d-lg-block">
+                <small class="text-muted">Admin: <a href="/admin/login" class="text-decoration-none" data-i18n="admin_login">Giriş</a></small>
+            </div>
+            
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <h1 class="text-center mb-4" data-i18n="welcome">Hoş Geldiniz: Sosyal Bağlantı Girişi</h1>
+                <p class="text-center lead text-muted" data-i18n="lead">Ağ analizinin doğru sonuç vermesi için lütfen en çok akademik tavsiye aldığınız veya işbirliği yaptığınız kişileri dürüstçe giriniz.</p>
+
+                <div class="form-section">
+                    <h3 class="mb-3 text-primary" data-i18n="profile_section">1. Profil Bilgileriniz</h3>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label for="firstName" class="form-label" data-i18n="label_firstName">İsim</label>
+                            <input type="text" class="form-control" id="firstName" data-i18n-placeholder="placeholder_firstName" placeholder="" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="lastName" class="form-label" data-i18n="label_lastName">Soyisim</label>
+                            <input type="text" class="form-control" id="lastName" data-i18n-placeholder="placeholder_lastName" placeholder="" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="currentClass" class="form-label" data-i18n="label_currentClass">Mevcut Sınıfınız</label>
+                            <select id="currentClass" class="form-select" required>
+                                <option value="" data-i18n="option_selectClass">Sınıf Seçiniz...</option>
+                                <option value="prep" data-i18n="option_prep">Hazırlık</option>
+                                <option value="1" data-i18n="option_1">1. Sınıf</option>
+                                <option value="2" data-i18n="option_2">2. Sınıf</option>
+                                <option value="3" data-i18n="option_3">3. Sınıf</option>
+                                <option value="4" data-i18n="option_4">4. Sınıf</option>
+                                <option value="5" data-i18n="option_5">5. Sınıf</option>
+                                <option value="6" data-i18n="option_6">6. Sınıf</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="currentDepartment" class="form-label" data-i18n="label_department">Bölümünüz</label>
+                            <select id="currentDepartment" class="form-select" required onchange="toggleOtherDepartment('currentDepartment', 'otherDepartment')">
+                                <option value="" data-i18n="option_selectDepartment">Bölüm Seçiniz...</option>
+                                <option value="computer_engineering" data-i18n="dept_computer_engineering">Bilgisayar Mühendisliği</option>
+                                <option value="electrical_engineering" data-i18n="dept_electrical_engineering">Elektrik-Elektronik Mühendisliği</option>
+                                <option value="mechanical_engineering" data-i18n="dept_mechanical_engineering">Makine Mühendisliği</option>
+                                <option value="industrial_engineering" data-i18n="dept_industrial_engineering">Endüstri Mühendisliği</option>
+                                <option value="civil_engineering" data-i18n="dept_civil_engineering">İnşaat Mühendisliği</option>
+                                <option value="business_administration" data-i18n="dept_business_administration">İşletme</option>
+                                <option value="economics" data-i18n="dept_economics">Ekonomi</option>
+                                <option value="international_relations" data-i18n="dept_international_relations">Uluslararası İlişkiler</option>
+                                <option value="psychology" data-i18n="dept_psychology">Psikoloji</option>
+                                <option value="law" data-i18n="dept_law">Hukuk</option>
+                                <option value="medicine" data-i18n="dept_medicine">Tıp</option>
+                                <option value="architecture" data-i18n="dept_architecture">Mimarlık</option>
+                                <option value="mathematics" data-i18n="dept_mathematics">Matematik</option>
+                                <option value="physics" data-i18n="dept_physics">Fizik</option>
+                                <option value="chemistry" data-i18n="dept_chemistry">Kimya</option>
+                                <option value="biology" data-i18n="dept_biology">Biyoloji</option>
+                                <option value="molecular_biology" data-i18n="dept_molecular_biology">Moleküler Biyoloji ve Genetik</option>
+                                <option value="political_science" data-i18n="dept_political_science">Siyaset Bilimi</option>
+                                <option value="sociology" data-i18n="dept_sociology">Sosyoloji</option>
+                                <option value="english_literature" data-i18n="dept_english_literature">İngiliz Dili ve Edebiyatı</option>
+                                <option value="other" data-i18n="dept_other">Diğer</option>
+                            </select>
+                        </div>
+                        <div class="col-12" id="otherDepartmentContainer" style="display: none;">
+                            <label for="otherDepartment" class="form-label" data-i18n="label_other_department">Diğer Bölüm (Yazınız)</label>
+                            <input type="text" class="form-control" id="otherDepartment" data-i18n-placeholder="placeholder_other_department" placeholder="Bölüm adını yazınız">
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="mb-4 text-success" data-i18n="connections_section">2. Akademik Tavsiye Aldığınız Kişiler</h3>
+                    <p class="text-muted" data-i18n="connections_hint">Lütfen akademik konularda tavsiye aldığınız veya işbirliği yaptığınız kişilerin bilgisini giriniz.</p>
+
+                    <div id="connection-fields">
+                        <h4 class="fs-5 mb-3"><span data-i18n="connection">Bağlantı</span> #1</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-5 col-md-4">
+                                <input type="text" class="form-control connection-name" data-i18n-placeholder="placeholder_connectionName" placeholder="" required>
+                            </div>
+                            <div class="col-sm-3 col-md-3">
+                                <select class="form-select connection-class" required>
+                                    <option value="" data-i18n="option_selectClass">Sınıf Seçiniz</option>
+                                    <option value="prep" data-i18n="option_prep">Hazırlık</option>
+                                    <option value="1" data-i18n="option_1">1. Sınıf</option>
+                                    <option value="2" data-i18n="option_2">2. Sınıf</option>
+                                    <option value="3" data-i18n="option_3">3. Sınıf</option>
+                                    <option value="4" data-i18n="option_4">4. Sınıf</option>
+                                    <option value="5" data-i18n="option_5">5. Sınıf</option>
+                                    <option value="6" data-i18n="option_6">6. Sınıf</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4 col-md-4">
+                                <select class="form-select connection-department" required onchange="toggleOtherDepartmentConn(this)">
+                                    <option value="" data-i18n="option_selectDepartment">Bölüm Seçiniz</option>
+                                    <option value="computer_engineering" data-i18n="dept_computer_engineering">Bilgisayar Mühendisliği</option>
+                                    <option value="electrical_engineering" data-i18n="dept_electrical_engineering">Elektrik-Elektronik Mühendisliği</option>
+                                    <option value="mechanical_engineering" data-i18n="dept_mechanical_engineering">Makine Mühendisliği</option>
+                                    <option value="industrial_engineering" data-i18n="dept_industrial_engineering">Endüstri Mühendisliği</option>
+                                    <option value="civil_engineering" data-i18n="dept_civil_engineering">İnşaat Mühendisliği</option>
+                                    <option value="business_administration" data-i18n="dept_business_administration">İşletme</option>
+                                    <option value="economics" data-i18n="dept_economics">Ekonomi</option>
+                                    <option value="international_relations" data-i18n="dept_international_relations">Uluslararası İlişkiler</option>
+                                    <option value="psychology" data-i18n="dept_psychology">Psikoloji</option>
+                                    <option value="law" data-i18n="dept_law">Hukuk</option>
+                                    <option value="medicine" data-i18n="dept_medicine">Tıp</option>
+                                    <option value="architecture" data-i18n="dept_architecture">Mimarlık</option>
+                                    <option value="mathematics" data-i18n="dept_mathematics">Matematik</option>
+                                    <option value="physics" data-i18n="dept_physics">Fizik</option>
+                                    <option value="chemistry" data-i18n="dept_chemistry">Kimya</option>
+                                    <option value="biology" data-i18n="dept_biology">Biyoloji</option>
+                                    <option value="molecular_biology" data-i18n="dept_molecular_biology">Moleküler Biyoloji ve Genetik</option>
+                                    <option value="political_science" data-i18n="dept_political_science">Siyaset Bilimi</option>
+                                    <option value="sociology" data-i18n="dept_sociology">Sosyoloji</option>
+                                    <option value="english_literature" data-i18n="dept_english_literature">İngiliz Dili ve Edebiyatı</option>
+                                    <option value="other" data-i18n="dept_other">Diğer</option>
+                                </select>
+                            </div>
+                            <div class="col-12 connection-other-dept" style="display: none;">
+                                <input type="text" class="form-control connection-other-department" placeholder="${dict.placeholder_other_department}">
+                            </div>
+                        </div>
+                    </div>
+
+                        <button id="add-connection-btn" class="btn btn-warning mt-2" onclick="addConnectionField()">+ Yeni Bağlantı Ekle</button>
+                        <small class="ms-3 text-muted" id="connection-warning" data-i18n="connection_warning">İstediğiniz kadar bağlantı ekleyebilirsiniz.</small>
+
+                        <input type="hidden" id="connectionCount" value="1">
+                </div>
+
+                <div class="d-grid gap-2 mb-5">
+                    <button id="submit-btn" class="btn btn-lg btn-success" onclick="submitData()" data-i18n="submit_btn">Verilerimi Gönder ve Katkı Sağla</button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // --- Simple client-side translations ---
+        const translations = {
+            tr: {
+                title: 'Akademik Erişim Ağı - Veri Girişi',
+                brand: '🤝 Akademik Erişim Ağı',
+                admin_login: 'Giriş',
+                welcome: 'Hoş Geldiniz: Sosyal Bağlantı Girişi',
+                lead: 'Ağ analizinin doğru sonuç vermesi için lütfen en çok akademik tavsiye aldığınız veya işbirliği yaptığınız kişileri dürüstçe giriniz.',
+                profile_section: '1. Profil Bilgileriniz',
+                label_firstName: 'İsim',
+                label_lastName: 'Soyisim',
+                placeholder_firstName: 'İsim',
+                placeholder_lastName: 'Soyisim',
+                label_currentClass: 'Mevcut Sınıfınız',
+                label_department: 'Bölümünüz',
+                label_other_department: 'Diğer Bölüm (Yazınız)',
+                placeholder_other_department: 'Bölüm adını yazınız',
+                option_selectClass: 'Sınıf Seçiniz...',
+                option_selectDepartment: 'Bölüm Seçiniz...',
+                option_prep: 'Hazırlık',
+                option_1: '1. Sınıf',
+                option_2: '2. Sınıf',
+                option_3: '3. Sınıf',
+                option_4: '4. Sınıf',
+                option_5: '5. Sınıf',
+                option_6: '6. Sınıf',
+                dept_computer_engineering: 'Bilgisayar Mühendisliği',
+                dept_electrical_engineering: 'Elektrik-Elektronik Mühendisliği',
+                dept_mechanical_engineering: 'Makine Mühendisliği',
+                dept_industrial_engineering: 'Endüstri Mühendisliği',
+                dept_civil_engineering: 'İnşaat Mühendisliği',
+                dept_business_administration: 'İşletme',
+                dept_economics: 'Ekonomi',
+                dept_international_relations: 'Uluslararası İlişkiler',
+                dept_psychology: 'Psikoloji',
+                dept_law: 'Hukuk',
+                dept_medicine: 'Tıp',
+                dept_architecture: 'Mimarlık',
+                dept_mathematics: 'Matematik',
+                dept_physics: 'Fizik',
+                dept_chemistry: 'Kimya',
+                dept_biology: 'Biyoloji',
+                dept_molecular_biology: 'Moleküler Biyoloji ve Genetik',
+                dept_political_science: 'Siyaset Bilimi',
+                dept_sociology: 'Sosyoloji',
+                dept_english_literature: 'İngiliz Dili ve Edebiyatı',
+                dept_other: 'Diğer',
+                connections_section: '2. Akademik Tavsiye Aldığınız Kişiler',
+                connections_hint: 'Lütfen akademik konularda tavsiye aldığınız veya işbirliği yaptığınız kişilerin bilgisini giriniz.',
+                connection: 'Bağlantı',
+                placeholder_connectionName: 'İsim Soyisim',
+                connection_warning: 'İstediğiniz kadar bağlantı ekleyebilirsiniz.',
+                submit_btn: 'Verilerimi Gönder ve Katkı Sağla',
+                add_connection: '+ Yeni Bağlantı Ekle',
+                submit_success: 'Verileriniz başarıyla kaydedildi! Katkınız için teşekkür ederiz.',
+                profile_validation: 'Lütfen İsim, Soyisim, Sınıf ve Bölüm bilgilerinizi eksiksiz doldurun.',
+                connection_validation: 'Lütfen en az bir geçerli bağlantı girin (isim, sınıf ve bölüm).'
+            },
+            en: {
+                title: 'Academic Access Network - Data Entry',
+                brand: '🤝 Academic Access Network',
+                admin_login: 'Login',
+                welcome: 'Welcome: Social Connection Entry',
+                lead: 'Please honestly enter the people you most frequently receive academic advice from or collaborate with to ensure correct network analysis results.',
+                profile_section: '1. Your Profile',
+                label_firstName: 'First name',
+                label_lastName: 'Last name',
+                placeholder_firstName: 'First name',
+                placeholder_lastName: 'Last name',
+                label_currentClass: 'Your Current Class',
+                label_department: 'Your Department',
+                label_other_department: 'Other Department (Specify)',
+                placeholder_other_department: 'Enter department name',
+                option_selectClass: 'Select class...',
+                option_selectDepartment: 'Select department...',
+                option_prep: 'Preparatory',
+                option_1: '1st Year',
+                option_2: '2nd Year',
+                option_3: '3rd Year',
+                option_4: '4th Year',
+                option_5: '5th Year',
+                option_6: '6th Year',
+                dept_computer_engineering: 'Computer Engineering',
+                dept_electrical_engineering: 'Electrical-Electronics Engineering',
+                dept_mechanical_engineering: 'Mechanical Engineering',
+                dept_industrial_engineering: 'Industrial Engineering',
+                dept_civil_engineering: 'Civil Engineering',
+                dept_business_administration: 'Business Administration',
+                dept_economics: 'Economics',
+                dept_international_relations: 'International Relations',
+                dept_psychology: 'Psychology',
+                dept_law: 'Law',
+                dept_medicine: 'Medicine',
+                dept_architecture: 'Architecture',
+                dept_mathematics: 'Mathematics',
+                dept_physics: 'Physics',
+                dept_chemistry: 'Chemistry',
+                dept_biology: 'Biology',
+                dept_molecular_biology: 'Molecular Biology and Genetics',
+                dept_political_science: 'Political Science',
+                dept_sociology: 'Sociology',
+                dept_english_literature: 'English Language and Literature',
+                dept_other: 'Other',
+                connections_section: '2. People You Receive Academic Advice From',
+                connections_hint: 'Please enter the people you receive academic advice from or collaborate with.',
+                connection: 'Connection',
+                placeholder_connectionName: 'Full name',
+                connection_warning: 'You can add unlimited connections.',
+                submit_btn: 'Submit My Data and Contribute',
+                add_connection: '+ Add New Connection',
+                submit_success: 'Your data has been successfully saved! Thank you for your contribution.',
+                profile_validation: 'Please fill in your First Name, Last Name, Class, and Department information completely.',
+                connection_validation: 'Please enter at least one valid connection (name, class, and department).'
+            }
+        };
+
+        window.currentLang = 'tr';
+
+        // Diğer bölüm inputunu göster/gizle (profil için)
+        function toggleOtherDepartment(selectId, inputId) {
+            const select = document.getElementById(selectId);
+            const container = document.getElementById(inputId + 'Container');
+            if (select.value === 'other') {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // Diğer bölüm inputunu göster/gizle (bağlantılar için)
+        function toggleOtherDepartmentConn(selectElement) {
+            const parent = selectElement.closest('.row');
+            // 'connection-other-dept' sınıfını bulmak için parent'ın kardeş elemanlarını kontrol etmeliyiz.
+            // Bu, en güvenli yol değil, ancak DOM yapınızı korumak için uygun.
+            const otherContainer = parent.querySelector('.connection-other-dept');
+            if (selectElement.value === 'other') {
+                otherContainer.style.display = 'block';
+            } else {
+                otherContainer.style.display = 'none';
+            }
+        }
+
+        function applyTranslations(lang) {
+            const dict = translations[lang] || translations.tr;
+
+            // data-i18n elements (text)
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            // placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key] !== undefined) {
+                    el.placeholder = dict[key];
+                }
+            });
+
+            // update select option texts that use data-i18n
+            document.querySelectorAll('select option[data-i18n]').forEach(opt => {
+                const key = opt.getAttribute('data-i18n');
+                if (dict[key] !== undefined) opt.textContent = dict[key];
+            });
+
+            // update dynamic button styles
+            document.getElementById('btn-tr').classList.toggle('lang-active', lang === 'tr');
+            document.getElementById('btn-en').classList.toggle('lang-active', lang === 'en');
+
+            // update any buttons that have fixed text
+            const addBtn = document.getElementById('add-connection-btn');
+            if (addBtn) addBtn.textContent = dict.add_connection || dict.add_connection;
+            const submitBtn = document.getElementById('submit-btn');
+            if (submitBtn) submitBtn.textContent = dict.submit_btn || dict.submit_btn;
+
+            window.currentLang = lang;
+            try { localStorage.setItem('lang', lang); } catch (e) {}
+        }
+
+        function setLang(lang) {
+            applyTranslations(lang);
+        }
+
+        // Dinamik Bağlantı Alanı Ekleme Fonksiyonu (çeviriye duyarlı)
+        function addConnectionField() {
+            const container = document.getElementById('connection-fields');
+
+            // Yeni alanın numarasını mevcut alan sayısına göre belirle (güvenilir yöntem)
+            const existingFields = container.querySelectorAll('.connection-name');
+            const currentCount = existingFields.length + 1;
+            
+            const countInput = document.getElementById('connectionCount');
+            if (countInput) countInput.value = currentCount;
+
+            const lang = window.currentLang || (localStorage.getItem('lang') || 'tr');
+            const dict = translations[lang];
+
+            const newField = document.createElement('div');
+            newField.innerHTML = `
+                <h4 class="fs-5 mt-4 mb-3">${dict.connection} #${currentCount}</h4>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-5 col-md-4">
+                        <input type="text" class="form-control connection-name" placeholder="${dict.placeholder_connectionName}" required>
+                    </div>
+                    <div class="col-sm-3 col-md-3">
+                        <select class="form-select connection-class" required>
+                            <option value="">${dict.option_selectClass}</option>
+                            <option value="prep">${dict.option_prep}</option>
+                            <option value="1">${dict.option_1}</option>
+                            <option value="2">${dict.option_2}</option>
+                            <option value="3">${dict.option_3}</option>
+                            <option value="4">${dict.option_4}</option>
+                            <option value="5">${dict.option_5}</option>
+                            <option value="6">${dict.option_6}</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-4 col-md-4">
+                        <select class="form-select connection-department" required onchange="toggleOtherDepartmentConn(this)">
+                            <option value="">${dict.option_selectDepartment}</option>
+                            <option value="computer_engineering">${dict.dept_computer_engineering}</option>
+                            <option value="electrical_engineering">${dict.dept_electrical_engineering}</option>
+                            <option value="mechanical_engineering">${dict.dept_mechanical_engineering}</option>
+                            <option value="industrial_engineering">${dict.dept_industrial_engineering}</option>
+                            <option value="civil_engineering">${dict.dept_civil_engineering}</option>
+                            <option value="business_administration">${dict.dept_business_administration}</option>
+                            <option value="economics">${dict.dept_economics}</option>
+                            <option value="international_relations">${dict.dept_international_relations}</option>
+                            <option value="psychology">${dict.dept_psychology}</option>
+                            <option value="law">${dict.dept_law}</option>
+                            <option value="medicine">${dict.dept_medicine}</option>
+                            <option value="architecture">${dict.dept_architecture}</option>
+                            <option value="mathematics">${dict.dept_mathematics}</option>
+                            <option value="physics">${dict.dept_physics}</option>
+                            <option value="chemistry">${dict.dept_chemistry}</option>
+                            <option value="biology">${dict.dept_biology}</option>
+                            <option value="molecular_biology">${dict.dept_molecular_biology}</option>
+                            <option value="political_science">${dict.dept_political_science}</option>
+                            <option value="sociology">${dict.dept_sociology}</option>
+                            <option value="english_literature">${dict.dept_english_literature}</option>
+                            <option value="other">${dict.dept_other}</option>
+                        </select>
+                    </div>
+                    <div class="col-12 connection-other-dept" style="display: none;">
+                        <input type="text" class="form-control connection-other-department" placeholder="${dict.placeholder_other_department}">
+                    </div>
+                </div>
+            `;
+            container.appendChild(newField);
+
+            // Bilgilendirme metnini güncelle (çeviri destekli)
+            const warn = document.getElementById('connection-warning');
+            if (warn) warn.textContent = dict.connection_warning || dict.connection_warning;
+        }
+
+        // Tüm Veriyi Toplama ve Gönderme Fonksiyonu
+        async function submitData() {
+            const currentLang = window.currentLang || 'tr';
+            const validationMessage = translations[currentLang].profile_validation;
+            const connectionValidationMessage = translations[currentLang].connection_validation;
+
+            const name = document.getElementById('firstName').value.trim();
+            const surname = document.getElementById('lastName').value.trim();
+            const class_year = document.getElementById('currentClass').value;
+            
+            // Bölüm bilgisini al (öncelik varsayılanlarda, yoksa "diğer" inputundan)
+            let department = document.getElementById('currentDepartment').value;
+            if (department === 'other') {
+                const otherDept = document.getElementById('otherDepartment').value.trim();
+                if (!otherDept) {
+                    alert(validationMessage);
+                    return;
+                }
+                department = otherDept; // Elle yazılan bölüm
+            }
+
+            // 1. Profil Doğrulaması
+            if (!name || !surname || !class_year || !department) {
+                alert(validationMessage);
+                return;
+            }
+
+            const connections = [];
+            const names = document.querySelectorAll('.connection-name');
+            const classes = document.querySelectorAll('.connection-class');
+            const departments = document.querySelectorAll('.connection-department');
+            const otherDepartments = document.querySelectorAll('.connection-other-department');
+
+            let hasValidConnection = false;
+
+            for (let i = 0; i < names.length; i++) {
+                const target_name_text = names[i].value.trim();
+                const target_class_year = classes[i].value;
+                let target_department = departments[i].value;
+
+                // Eğer "other" seçildiyse, yazılan değeri al
+                if (target_department === 'other') {
+                    // otherDepartments[i] değişkeni, i. bağlantı sırasındaki diğer bölüm inputunu temsil etmelidir.
+                    // DOM yapısını daha güvenli sorgulamak için bir düzenleme gerekebilir.
+                    // Şimdilik varsayalım:
+                    const otherDeptInput = document.querySelectorAll('.connection-other-department')[i];
+                    const otherDeptValue = otherDeptInput ? otherDeptInput.value.trim() : '';
+                    
+                    if (otherDeptValue) {
+                        target_department = otherDeptValue;
+                    } else {
+                        target_department = ''; 
+                    }
+                }
+                
+                // Sadece geçerli, doldurulmuş bağlantıları kaydet
+                if (target_name_text && target_class_year && target_department) {
+                    connections.push({
+                        target_name_text: target_name_text,
+                        target_class_year: target_class_year,
+                        target_department: target_department
+                    });
+                    hasValidConnection = true;
+                }
+            }
+
+            // 2. Bağlantı Doğrulaması (En az 1 geçerli bağlantı olmalı)
+            if (!hasValidConnection) {
+                 alert(connectionValidationMessage);
+                 return;
+            }
+
+            // Oluşan JSON Verisi (Backend'in beklediği tek bir JSON objesi)
+            const submissionData = {
+                student_data: {
+                    name: name,
+                    surname: surname,
+                    class_year: class_year,
+                    department: department
+                },
+                connections_data: connections
+            };
+
+            // 3. Gönderim İşlemi (JSON olarak göndermek daha temizdir)
+            try {
+                const res = await fetch('/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(submissionData)
+                });
+            
+                if (res.ok) {
+                    alert(translations[currentLang].submit_success);
+                    window.location.reload(); 
+                } else {
+                    const errorJson = await res.json().catch(() => ({ message: 'Bilinmeyen sunucu hatası.' }));
+                    alert('Sunucu Hatası: ' + (errorJson.message || 'Veri kaydedilemedi.'));
+                }
+            } catch (err) {
+                console.error('Submit error:', err);
+                alert('İstek gönderilirken ağ hatası oluştu. Konsolu kontrol edin.');
+            }
+        }
+
+        // Başlangıçta bulunan ve locale yükleyen kod
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('lang') || 'tr';
+            applyTranslations(saved);
+        });
+    </script>
+</body>
+</html>

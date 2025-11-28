@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNA Admin Paneli - Ağ Analizi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        /* CSS stilleri aynı, sadece kart renklerini biraz sadeleştirdim */
+        #network-graph-container {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-top: 20px;
+            background-color: #f8f9fa;
+        }
+        .btn-sna.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .class-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            background-color: #007bff;
+            color: white;
+        }
+        /* YENİ: Mobil cihazlarda buton grubunu sararak alt alta geçmesini sağlama */
+        .btn-group-wrap {
+            flex-wrap: wrap; 
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/admin/dashboard">⚙️ SNA Yönetim Paneli</a>
+            <span class="navbar-text">Hoş Geldiniz, <%= username %> (<a href="/admin/logout" class="text-white text-decoration-none">Çıkış</a>)</span>
+        </div>
+    </nav>
+
+    <main class="container-fluid mt-4">
+        <h2 class="mb-4">Ağ Analizi Sonuçları ve Görselleştirme</h2>
+
+        <div class="row mb-4">
+            <div class="col-sm-6 col-md-4"> <label for="departmentFilter" class="form-label fw-bold">🎓 Bölüm Filtresi:</label>
+                <select id="departmentFilter" class="form-select">
+                    <option value="all">Tüm Bölümler</option>
+                    <% networkData.allDepartments.forEach(dept => { %>
+                        <option value="<%= dept %>"><%= dept.charAt(0).toUpperCase() + dept.slice(1) %></option>
+                    <% }); %>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-8 d-flex align-items-end"> <div>
+                    <small class="text-muted">
+                        <strong>Seçili:</strong> <span id="filteredStats">Tüm bölümler gösteriliyor</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group mb-4 btn-group-wrap" role="group" aria-label="Ağ Görünümü Seçenekleri">
+            <button type="button" class="btn btn-outline-dark btn-sna active" data-view="overall">1. Genel Ağ Görünümü</button>
+            <button type="button" class="btn btn-outline-dark btn-sna" data-view="centrality">2. Merkezilik Skorları</button>
+            <button type="button" class="btn btn-outline-dark btn-sna" data-view="raw-data">4. Ham Veri Tablosu</button>
+        </div>
+
+        <div id="network-graph-container"></div>
+
+        <div class="row mt-4">
+            <div class="col-sm-6 col-md-3">
+                <div class="metric-card">
+                    <div>Toplam Öğrenci</div>
+                    <div class="metric-value"><%= networkData.metrics.nodeCount %></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="metric-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div>Toplam Bağlantı</div>
+                    <div class="metric-value"><%= networkData.metrics.edgeCount %></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="metric-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div>Ortalama Derece</div>
+                    <div class="metric-value"><%= networkData.metrics.avgDegree %></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="metric-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div>Ağ Yoğunluğu</div>
+                    <div class="metric-value"><%= networkData.metrics.density %></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">🥇 En Merkezi Öğrenciler (Top 10)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive"> <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Öğrenci</th>
+                                        <th>Sınıf</th>
+                                        <th>Bölüm</th>
+                                        <th>Derece</th>
+                                        <th>Gelen</th>
+                                        <th>Giden</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% networkData.topStudents.forEach((student, index) => { %>
+                                    <tr>
+                                        <td><strong><%= index + 1 %></strong></td>
+                                        <td><%= student.label %></td>
+                                        <td><span class="badge bg-info"><%= student.group %></span></td>
+                                        <td><small><%= student.department || 'N/A' %></small></td>
+                                        <td><strong><%= student.degree %></strong></td>
+                                        <td><%= student.inDegree %></td>
+                                        <td><%= student.outDegree %></td>
+                                    </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">📊 Sınıf Dağılımı</h5>
+                    </div>
+                    <div class="card-body">
+                        <% Object.entries(networkData.classCounts).forEach(([classYear, count]) => { %>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span><strong>Sınıf <%= classYear %>:</strong></span>
+                                <span class="class-badge"><%= count %> öğrenci</span>
+                            </div>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">🎓 Bölüm Dağılımı</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <% Object.entries(networkData.departmentCounts).sort((a, b) => b[1] - a[1]).forEach(([dept, count]) => { %>
+                                <div class="col-6 col-md-3 mb-2"> <div class="d-flex justify-content-between align-items-center">
+                                        <span><strong><%= dept.charAt(0).toUpperCase() + dept.slice(1) %>:</strong></span>
+                                        <span class="badge bg-warning text-dark"><%= count %></span>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4" id="raw-data-section" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">📋 Ham Veri Tablosu</h5>
+                    </div>
+                    <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                        <div class="table-responsive"> <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Ad Soyad</th>
+                                        <th>Sınıf</th>
+                                        <th>Bölüm</th>
+                                        <th>Toplam Derece</th>
+                                        <th>Gelen Bağlantılar</th>
+                                        <th>Giden Bağlantılar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% networkData.nodes.forEach(node => { %>
+                                    <tr>
+                                        <td><%= node.id %></td>
+                                        <td><%= node.label %></td>
+                                        <td><%= node.group %></td>
+                                        <td><%= node.department || 'Bilinmiyor' %></td>
+                                        <td><strong><%= node.degree %></strong></td>
+                                        <td><%= node.inDegree %></td>
+                                        <td><%= node.outDegree %></td>
+                                    </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        const allNodesData = <%- JSON.stringify(networkData.nodes) %>;
+        const allEdgesData = <%- JSON.stringify(networkData.edges) %>;
+        
+        let currentDepartmentFilter = 'all';
+        let network = null;
+        const container = document.getElementById('network-graph-container');
+        const buttons = document.querySelectorAll('.btn-sna');
+        const departmentFilter = document.getElementById('departmentFilter');
+
+        function getFilteredNetworkData() {
+            if (currentDepartmentFilter === 'all') {
+                return {
+                    nodes: allNodesData,
+                    edges: allEdgesData
+                };
+            }
+
+            const filteredNodes = allNodesData.filter(node => 
+                node.department && node.department.toLowerCase() === currentDepartmentFilter.toLowerCase()
+            );
+
+            const filteredNodeIds = new Set(filteredNodes.map(n => n.id));
+
+            const filteredEdges = allEdgesData.filter(edge => 
+                filteredNodeIds.has(edge.from) && filteredNodeIds.has(edge.to)
+            );
+
+            updateFilteredStats(filteredNodes.length, filteredEdges.length);
+
+            return {
+                nodes: filteredNodes,
+                edges: filteredEdges
+            };
+        }
+
+        function updateFilteredStats(nodeCount, edgeCount) {
+            const statsElement = document.getElementById('filteredStats');
+            if (currentDepartmentFilter === 'all') {
+                statsElement.textContent = `Tüm bölümler gösteriliyor (${allNodesData.length} öğrenci, ${allEdgesData.length} bağlantı)`;
+            } else {
+                const deptName = currentDepartmentFilter.charAt(0).toUpperCase() + currentDepartmentFilter.slice(1);
+                statsElement.textContent = `${deptName} bölümü - ${nodeCount} öğrenci, ${edgeCount} bağlantı`;
+            }
+        }
+
+        departmentFilter.addEventListener('change', function() {
+            currentDepartmentFilter = this.value;
+            
+            const activeButton = document.querySelector('.btn-sna.active');
+            const viewType = activeButton.getAttribute('data-view');
+            
+            if (viewType === 'raw-data') {
+                updateRawDataTable();
+            } else {
+                initNetwork(viewType);
+            }
+        });
+
+        function updateRawDataTable() {
+            const filteredData = getFilteredNetworkData();
+            const tbody = document.querySelector('#raw-data-section tbody');
+            
+            tbody.innerHTML = '';
+            filteredData.nodes.forEach(node => {
+                const deptDisplay = node.department || 'Bilinmiyor';
+                const row = `
+                    <tr>
+                        <td>${node.id}</td>
+                        <td>${node.label}</td>
+                        <td>${node.group}</td>
+                        <td>${deptDisplay}</td>
+                        <td><strong>${node.degree}</strong></td>
+                        <td>${node.inDegree}</td>
+                        <td>${node.outDegree}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        const classColors = {
+            '1': '#FF6B6B',
+            '2': '#4ECDC4',
+            '3': '#45B7D1',
+            '4': '#FFA07A',
+            '5': '#98D8C8',
+            '6': '#F7DC6F',
+            '7': '#BB8FCE',
+            '8': '#85C1E2',
+            'prep': '#95A5A6'
+        };
+
+        function initNetwork(viewType) {
+            const networkData = getFilteredNetworkData();
+            
+            console.log('🔄 Network görünümü yükleniyor:', viewType);
+            console.log('📊 Filtered Nodes:', networkData.nodes.length);
+            console.log('🔗 Filtered Edges:', networkData.edges.length);
+            
+            const nodes = new vis.DataSet(networkData.nodes.map(node => ({
+                ...node,
+                color: viewType === 'classes' ? classColors[node.group] || '#97C2FC' : undefined,
+                size: viewType === 'centrality' ? (node.degree * 3 + 10) : 20
+            })));
+
+            const edges = new vis.DataSet(networkData.edges.map(edge => ({
+                ...edge,
+                width: 2,
+                color: { color: '#2B7CE9', highlight: '#FF0000', hover: '#FF0000' }
+            })));
+
+            const data = { nodes, edges };
+
+            const options = {
+                nodes: {
+                    shape: 'dot',
+                    size: 20,
+                    font: {
+                        size: 12,
+                        color: '#000000',
+                        face: 'Arial'
+                    },
+                    borderWidth: 2,
+                    shadow: {
+                        enabled: true,
+                        color: 'rgba(0,0,0,0.3)',
+                        size: 10,
+                        x: 3,
+                        y: 3
+                    },
+                    color: {
+                        border: '#2B7CE9',
+                        background: '#97C2FC',
+                        highlight: {
+                            border: '#2B7CE9',
+                            background: '#D2E5FF'
+                        }
+                    }
+                },
+                edges: {
+                    width: 2,
+                    color: { 
+                        color: '#2B7CE9', 
+                        highlight: '#FF0000',
+                        hover: '#FF6B6B',
+                        opacity: 0.8
+                    },
+                    arrows: {
+                        to: { 
+                            enabled: true, 
+                            scaleFactor: 0.8,
+                            type: 'arrow'
+                        }
+                    },
+                    smooth: {
+                        enabled: true,
+                        type: 'dynamic',
+                        roundness: 0.5
+                    },
+                    shadow: {
+                        enabled: true,
+                        color: 'rgba(0,0,0,0.2)',
+                        size: 6,
+                        x: 2,
+                        y: 2
+                    }
+                },
+                physics: {
+                    enabled: true,
+                    barnesHut: {
+                        gravitationalConstant: -3000,
+                        centralGravity: 0.4,
+                        springLength: 150,
+                        springConstant: 0.05,
+                        damping: 0.2,
+                        avoidOverlap: 0.5
+                    },
+                    stabilization: {
+                        enabled: true,
+                        iterations: 200,
+                        updateInterval: 25
+                    },
+                    maxVelocity: 50,
+                    minVelocity: 0.1,
+                    solver: 'barnesHut'
+                },
+                interaction: {
+                    hover: true,
+                    tooltipDelay: 200,
+                    navigationButtons: true,
+                    keyboard: true
+                }
+            };
+
+            if (network !== null) {
+                network.destroy();
+            }
+
+            network = new vis.Network(container, data, options);
+            
+            console.log('✅ Network oluşturuldu. Edges count:', edges.length);
+
+            network.once('stabilizationIterationsDone', function() {
+                console.log('🎯 Network stabilize edildi');
+                network.setOptions({ physics: false });
+            });
+
+            network.on('click', function(params) {
+                console.log('Click event:', params);
+                if (params.nodes.length > 0) {
+                    const nodeId = params.nodes[0];
+                    const node = networkData.nodes.find(n => n.id === nodeId);
+                    if (node) {
+                        const deptInfo = node.department ? `\nBölüm: ${node.department}` : '';
+                        alert(`Öğrenci: ${node.label}\nSınıf: ${node.group}${deptInfo}\nToplam Bağlantı: ${node.degree}\nGelen: ${node.inDegree}\nGiden: ${node.outDegree}`);
+                    }
+                }
+                if (params.edges.length > 0) {
+                    console.log('Edge clicked:', params.edges[0]);
+                }
+            });
+            
+            network.on('hoverEdge', function(params) {
+                console.log('Edge hovered:', params.edge);
+            });
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener('click', function() {
+                const viewType = this.getAttribute('data-view');
+                
+                buttons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+
+                if (viewType === 'raw-data') {
+                    container.style.display = 'none';
+                    document.getElementById('raw-data-section').style.display = 'block';
+                    updateRawDataTable();
+                } else {
+                    container.style.display = 'block';
+                    document.getElementById('raw-data-section').style.display = 'none';
+                    initNetwork(viewType);
+                }
+            });
+        });
+
+        initNetwork('overall');
+        updateFilteredStats(allNodesData.length, allEdgesData.length);
+    </script>
+</body>
+</html>
