@@ -657,7 +657,8 @@
 
             // 3. Gönderim İşlemi (Gerçek POST Request)
             try {
-                console.log('Gönderilecek Veri:', submissionData);
+                console.log('📤 Gönderilecek Veri:', submissionData);
+                console.log('📍 Hedef URL:', window.location.origin + '/');
                 
                 const res = await fetch('/', {
                     method: 'POST',
@@ -667,15 +668,20 @@
                     body: JSON.stringify(submissionData)
                 });
             
+                console.log('📥 Response Status:', res.status);
+                
                 if (res.ok) {
+                    const responseData = await res.json();
+                    console.log('✅ Başarılı Response:', responseData);
                     alert(translations[currentLang].submit_success);
                     window.location.reload(); 
                 } else {
                     const errorJson = await res.json().catch(() => ({ message: 'Bilinmeyen sunucu hatası.' }));
+                    console.error('❌ Hata Response:', errorJson);
                     alert('Sunucu Hatası: ' + (errorJson.message || 'Veri kaydedilemedi.'));
                 }
             } catch (err) {
-                console.error('Submit error:', err);
+                console.error('❌ Submit error:', err);
                 alert('İstek gönderilirken ağ hatası oluştu. Konsolu kontrol edin.');
             }
         }
