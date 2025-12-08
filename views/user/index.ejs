@@ -655,16 +655,25 @@
                 connections_data: connections
             };
 
-            // 3. Gönderim İşlemi (Simülasyon)
+            // 3. Gönderim İşlemi (Gerçek POST Request)
             try {
                 console.log('Gönderilecek Veri:', submissionData);
                 
-                // SIMULATED RESPONSE
-                await new Promise(resolve => setTimeout(resolve, 500)); 
-                
-                alert(translations[currentLang].submit_success);
-                // window.location.reload(); 
+                const res = await fetch('/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(submissionData)
+                });
             
+                if (res.ok) {
+                    alert(translations[currentLang].submit_success);
+                    window.location.reload(); 
+                } else {
+                    const errorJson = await res.json().catch(() => ({ message: 'Bilinmeyen sunucu hatası.' }));
+                    alert('Sunucu Hatası: ' + (errorJson.message || 'Veri kaydedilemedi.'));
+                }
             } catch (err) {
                 console.error('Submit error:', err);
                 alert('İstek gönderilirken ağ hatası oluştu. Konsolu kontrol edin.');
