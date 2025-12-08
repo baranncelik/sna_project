@@ -161,9 +161,9 @@
                                     <tr>
                                         <th>#</th>
                                         <th>Öğrenci</th>
-                                        <th>Yakınlık</th>
-                                        <th>Arasıdağlık</th>
+                                        <th>Derece</th>
                                         <th>Gelen</th>
+                                        <th>Giden</th>
                                     </tr>
                                 </thead>
                                 <tbody id="top-students-table-body">
@@ -338,10 +338,18 @@
             nodes.forEach(n => adj[n.id] = new Set());
             edges.forEach(e => {
                 adj[e.from].add(e.to);
-                // NOT: Bu sosyal ağ yönlü (directed) olduğu için kümeleme katsayısı daha karmaşıktır.
-                // Basitlik ve gösterim için şimdilik yönlü ağlar için temel Derece/Yoğunluk metriklerini kullanacağız. 
-                // Gerçek bir SNA uygulamasında, yoğunluk ve kümeleme yönlü ağa özel hesaplanmalıdır.
-                // Bu örnekte, Basitleştirilmiş Yönlü Kümeleme Katsayısını (Directed Clustering) kullanacağız:
+            });
+            
+            // Derece (Degree) hesaplaması
+            const inDegree = {};
+            const outDegree = {};
+            nodes.forEach(n => {
+                inDegree[n.id] = 0;
+                outDegree[n.id] = 0;
+            });
+            edges.forEach(e => {
+                outDegree[e.from] = (outDegree[e.from] || 0) + 1;
+                inDegree[e.to] = (inDegree[e.to] || 0) + 1;
             });
             
 
@@ -380,7 +388,7 @@
                     adj[w].forEach(v => {
                         if (distances[v] === distances[w] - 1) {
                             const ratio = shortestPaths[v] / shortestPaths[w];
-                            dependency[v] += shortestPaths[v] / shortestPaths[w] * (1 + dependency[w]);
+                            dependency[v] += ratio * (1 + dependency[w]);
                         }
                     });
                     if (w !== startNode.id) {
@@ -396,25 +404,26 @@
             });
             
             // Kümeleme Katsayısı Hesaplaması (Basitleştirilmiş Yönlü Ağ)
-            // C_i = (Üçgen Sayısı) / (Potansiyel Üçgen Sayısı)
             nodes.forEach(node => {
-                const neighbors = Array.from(new Set([...adj[node.id], ...Object.keys(adj).filter(k => adj[k].has(node.id)).map(k => k)])); // Tüm komşular (gelen/giden)
-                const k_i = neighbors.length;
+                const outNeighbors = Array.from(adj[node.id]);
+                const k_out = outNeighbors.length;
                 let triangles = 0;
                 
-                if (k_i >= 2) {
-                    neighbors.forEach(jId => {
-                        neighbors.forEach(lId => {
-                            if (jId !== lId) {
-                                // j -> l var mı? (yönlü ağ için)
-                                if (adj[jId].has(lId)) {
+                if (k_out >= 2) {
+                    for (let i = 0; i < outNeighbors.length; i++) {
+                        for (let j = 0; j < outNeighbors.length; j++) {
+                            if (i !== j) {
+                                const jId = outNeighbors[i];
+                                const lId = outNeighbors[j];
+                                // j -> l bağlantısı var mı kontrol et
+                                if (adj[jId] && adj[jId].has(lId)) {
                                     triangles++;
                                 }
                             }
-                        });
-                    });
-                    // Yönlü ağ için potansiyel üçgen sayısı: k_i * (k_i - 1)
-                    clusteringCoeff[node.id] = triangles / (k_i * (k_i - 1));
+                        }
+                    }
+                    // Yönlü ağ için potansiyel üçgen sayısı: k_out * (k_out - 1)
+                    clusteringCoeff[node.id] = triangles / (k_out * (k_out - 1));
                     totalClustering += clusteringCoeff[node.id];
                 } else {
                     clusteringCoeff[node.id] = 0;
@@ -425,16 +434,20 @@
             const calculatedNodes = nodes.map(node => {
                 const original = allNodesData.find(n => n.id === node.id) || {};
                 return {
-                    ...original, // Orijinal verileri koru
+                    ...original,
+                    degree: (inDegree[node.id] || 0) + (outDegree[node.id] || 0),
+                    inDegree: inDegree[node.id] || 0,
+                    outDegree: outDegree[node.id] || 0,
                     closeness: parseFloat(node.closeness.toFixed(4)),
                     betweenness: parseFloat(node.betweenness.toFixed(4)),
-                    clustering: parseFloat(clusteringCoeff[node.id].toFixed(4))
+                    clustering: parseFloat((clusteringCoeff[node.id] || 0).toFixed(4))
                 };
             });
             
             // Genel Metrikler
             const avgPathLength = totalPairs > 0 ? (totalDistance / totalPairs) : 0;
             const avgClustering = N > 0 ? (totalClustering / N) : 0;
+            const avgDegree = N > 0 ? (edges.length * 2 / N) : 0;
             const density = N > 1 ? (edges.length / (N * (N - 1))) : 0;
 
             return {
@@ -444,7 +457,7 @@
                 avgClustering: parseFloat(avgClustering.toFixed(3)),
                 nodeCount: N,
                 edgeCount: edges.length,
-                avgDegree: parseFloat((2 * edges.length / N).toFixed(2)),
+                avgDegree: parseFloat(avgDegree.toFixed(2)),
                 density: parseFloat(density.toFixed(4))
             };
         }
@@ -454,33 +467,30 @@
         // =================================================================================
 
         function getFilteredNetworkData() {
-            const nodesToUse = allNodesData.map(node => ({ ...node })); // Orjinal veriyi değiştirmemek için klonla
+            let nodesToUse, edgesToUse;
 
             if (currentDepartmentFilter === 'all') {
-                return {
-                    nodes: nodesToUse,
-                    edges: allEdgesData
-                };
+                nodesToUse = allNodesData.map(node => ({ ...node }));
+                edgesToUse = allEdgesData;
+            } else {
+                const filteredNodes = allNodesData.filter(node => 
+                    node.department && node.department.toLowerCase() === currentDepartmentFilter.toLowerCase()
+                );
+                const filteredNodeIds = new Set(filteredNodes.map(n => n.id));
+                nodesToUse = filteredNodes;
+                edgesToUse = allEdgesData.filter(edge => 
+                    filteredNodeIds.has(edge.from) && filteredNodeIds.has(edge.to)
+                );
             }
 
-            const filteredNodes = nodesToUse.filter(node => 
-                node.department && node.department.toLowerCase() === currentDepartmentFilter.toLowerCase()
-            );
-
-            const filteredNodeIds = new Set(filteredNodes.map(n => n.id));
-
-            const filteredEdges = allEdgesData.filter(edge => 
-                filteredNodeIds.has(edge.from) && filteredNodeIds.has(edge.to)
-            );
-
             // Filtreleme yapıldıktan sonra SNA metriklerini yeniden hesapla
-            calculatedMetrics = calculateSNAMetrics(filteredNodes, filteredEdges);
+            calculatedMetrics = calculateSNAMetrics(nodesToUse, edgesToUse);
             
             updateMetricsDisplay();
             
             return {
                 nodes: calculatedMetrics.nodes,
-                edges: filteredEdges
+                edges: edgesToUse
             };
         }
 
@@ -515,10 +525,11 @@
             const tbody = document.getElementById('top-students-table-body');
             tbody.innerHTML = '';
             
-            // Yakınlık ve Arasıdağlığa göre sırala (Önce Yakınlık, sonra Arasıdağlık)
+            // Toplam Dereceye göre sırala (En yüksek derece en üstte)
             const sortedNodes = [...nodes].sort((a, b) => {
-                if (b.closeness !== a.closeness) return b.closeness - a.closeness;
-                return b.betweenness - a.betweenness;
+                if (b.degree !== a.degree) return b.degree - a.degree;
+                if (b.inDegree !== a.inDegree) return b.inDegree - a.inDegree;
+                return b.outDegree - a.outDegree;
             }).slice(0, 10);
             
             sortedNodes.forEach((student, index) => {
@@ -526,9 +537,9 @@
                     <tr>
                         <td><strong>${index + 1}</strong></td>
                         <td>${student.label}</td>
-                        <td>${student.closeness.toFixed(4)}</td>
-                        <td>${student.betweenness.toFixed(4)}</td>
-                        <td>${student.inDegree}</td>
+                        <td><strong>${student.degree || 0}</strong></td>
+                        <td><span class="badge bg-success">${student.inDegree || 0}</span></td>
+                        <td><span class="badge bg-primary">${student.outDegree || 0}</span></td>
                     </tr>
                 `;
                 tbody.innerHTML += row;
@@ -537,6 +548,8 @@
 
         function updateRawDataTable(nodes) {
             const tbody = document.getElementById('raw-data-table-body');
+            if (!tbody) return;
+            
             tbody.innerHTML = '';
             
             nodes.forEach(node => {
@@ -547,11 +560,11 @@
                         <td>${node.label}</td>
                         <td>${node.group}</td>
                         <td>${deptDisplay}</td>
-                        <td><strong>${node.degree}</strong></td>
-                        <td>${node.closeness.toFixed(4)}</td>
-                        <td>${node.betweenness.toFixed(4)}</td>
-                        <td>${node.inDegree}</td>
-                        <td>${node.outDegree}</td>
+                        <td><strong>${node.degree || 0}</strong></td>
+                        <td>${(node.closeness || 0).toFixed(4)}</td>
+                        <td>${(node.betweenness || 0).toFixed(4)}</td>
+                        <td>${node.inDegree || 0}</td>
+                        <td>${node.outDegree || 0}</td>
                     </tr>
                 `;
                 tbody.innerHTML += row;
@@ -562,11 +575,13 @@
             currentDepartmentFilter = this.value;
             
             const activeButton = document.querySelector('.btn-sna.active');
+            if (!activeButton) return;
+            
             const viewType = activeButton.getAttribute('data-view');
             
             if (viewType === 'raw-data') {
-                getFilteredNetworkData(); // Sadece metrikleri hesapla
-                // Raw data tablosu metrikleri kullanacağı için ayrıca güncellemeye gerek yok.
+                getFilteredNetworkData();
+                updateRawDataTable(calculatedMetrics.nodes);
             } else {
                 initNetwork(viewType);
             }
@@ -581,13 +596,20 @@
         function initNetwork(viewType) {
             const networkData = getFilteredNetworkData();
             
+            if (networkData.nodes.length === 0) {
+                console.warn('Görüntülenecek düğüm yok.');
+                if (network !== null) {
+                    network.destroy();
+                    network = null;
+                }
+                return;
+            }
+            
             const nodes = new vis.DataSet(networkData.nodes.map(node => ({
                 ...node,
-                // Yakınlık merkeziliğine göre renk/boyut verme (Örnek)
                 color: viewType === 'centrality' ? classColors[node.group] || '#97C2FC' : undefined,
-                // Yakınlık merkeziliğine göre boyut
                 size: viewType === 'centrality' ? (node.closeness * 100 + 10) : 20, 
-                title: `Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\nDerece: ${node.degree}\nYakınlık: ${node.closeness.toFixed(4)}\nArasıdağlık: ${node.betweenness.toFixed(4)}`
+                title: `Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\nDerece: ${node.degree}\nYakınlık: ${(node.closeness || 0).toFixed(4)}\nArasıdağlık: ${(node.betweenness || 0).toFixed(4)}`
             })));
 
             const edges = new vis.DataSet(networkData.edges.map(edge => ({
@@ -599,7 +621,6 @@
             const data = { nodes, edges };
 
             const options = {
-                // ... (Mevcut vis.js ayarları)
                 nodes: {
                     shape: 'dot',
                     size: 20,
@@ -658,7 +679,7 @@
                     const nodeId = params.nodes[0];
                     const node = networkData.nodes.find(n => n.id === nodeId);
                     if (node) {
-                        alert(`Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\n\n--- Merkezilik Metrikleri ---\nToplam Derece: ${node.degree}\nYakınlık (Closeness): ${node.closeness.toFixed(4)}\nArasıdağlık (Betweenness): ${node.betweenness.toFixed(4)}\nKümeleme (Clustering): ${node.clustering.toFixed(4)}`);
+                        alert(`Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\n\n--- Merkezilik Metrikleri ---\nToplam Derece: ${node.degree || 0}\nGelen: ${node.inDegree || 0}\nGiden: ${node.outDegree || 0}\nYakınlık (Closeness): ${(node.closeness || 0).toFixed(4)}\nArasıdağlık (Betweenness): ${(node.betweenness || 0).toFixed(4)}\nKümeleme (Clustering): ${(node.clustering || 0).toFixed(4)}`);
                     }
                 }
             });
@@ -688,7 +709,7 @@
         // =================================================================================
 
         document.addEventListener('DOMContentLoaded', () => {
-             // Tüm metrikleri başta hesapla ve sakla
+            // Tüm metrikleri başta hesapla ve sakla
             calculatedMetrics = calculateSNAMetrics(allNodesData, allEdgesData);
             
             // Metrikleri ve tabloları doldur
