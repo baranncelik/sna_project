@@ -42,10 +42,42 @@
                 width: 100% !important; /* Mobil cihazda her alanı tam genişlik yap */
             }
         }
+        /* Body'yi modal görünene kadar kaydırmayı engellemek için */
+        body.modal-open {
+            overflow: hidden !important;
+        }
+        /* Modal içindeki dil butonlarını hizalama */
+        .modal-header .btn-group-lang {
+            margin-left: auto;
+        }
     </style>
 </head>
 <body>
 
+    <div class="modal fade" id="consentModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="consentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="consentModalLabel" data-i18n="modal_title">🔒 Bilgilendirme ve Onay</h5>
+                    
+                    <div class="btn-group me-3 btn-group-lang" role="group" aria-label="Language switch in modal">
+                        <button id="modal-btn-tr" type="button" class="btn btn-sm btn-outline-light" onclick="setLang('tr')">TR</button>
+                        <button id="modal-btn-en" type="button" class="btn btn-sm btn-outline-secondary" onclick="setLang('en')">EN</button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <p class="lead" data-i18n="modal_greeting">Değerli Kullanıcı,</p>
+                    <p data-i18n="modal_purpose_1">Bu platformda topladığımız veriler (İsim, Soyisim, Sınıf, Bölüm ve Bağlantı Bilgileri) **Alaaddin Keykubat Üniversitesi Bilgisayar Mühendisliği Bölümü'nde yürütülen "Sosyal Ağ Analizi" dersi** kapsamında, akademik sosyal ağ haritalaması yapmak amacıyla kullanılmaktadır.</p>
+                    <p class="fw-bold text-danger" data-i18n="modal_warning_name">❗ ÖNEMLİ BİLGİ: Bu çalışmada verileriniz **anonimleştirilmeyecektir**. Girişini yaptığınız **İsim, Soyisim ve diğer bağlantı bilgileri, dersin sunumu sırasında ve raporlarında açıkça görünecektir**.</p>
+                    <p data-i18n="modal_purpose_2">Bu çalışma, ilgili dersin hocasından izin ve tam destek alınarak yürütülmektedir. Verileriniz, sadece bu akademik çalışmanın sınırları dahilinde kullanılacaktır.</p>
+                    <p class="fw-bold text-danger" data-i18n="modal_kvkk_note">Veri girişine devam ederek, verilerinizin yukarıda belirtilen ve **anonimleştirilmeksizin** kullanılacak akademik amaçlar doğrultusunda işlenmesine **açıkça onay** vermiş olursunuz.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-success btn-lg w-100" onclick="acceptConsent()" data-i18n="modal_accept_btn">Anladım ve Onaylıyorum (Veri Girişine Başla)</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
         <div class="container-fluid">
             
@@ -253,10 +285,17 @@
                 placeholder_connectionName: 'İsim Soyisim',
                 connection_warning: 'İstediğiniz kadar bağlantı ekleyebilirsiniz.',
                 submit_btn: 'Verilerimi Gönder ve Katkı Sağla',
-                add_connection: '+ Yeni Bağlantı Ekle',
                 submit_success: 'Verileriniz başarıyla kaydedildi! Katkınız için teşekkür ederiz.',
                 profile_validation: 'Lütfen İsim, Soyisim, Sınıf ve Bölüm bilgilerinizi eksiksiz doldurun.',
-                connection_validation: 'Lütfen en az bir geçerli bağlantı girin (isim, sınıf ve bölüm).'
+                connection_validation: 'Lütfen en az bir geçerli bağlantı girin (isim, sınıf ve bölüm).',
+                // Yeni Modal Çevirileri
+                modal_title: '🔒 Bilgilendirme ve Onay',
+                modal_greeting: 'Değerli Kullanıcı,',
+                modal_purpose_1: 'Bu platformda topladığımız veriler (İsim, Soyisim, Sınıf, Bölüm ve Bağlantı Bilgileri) **Alaaddin Keykubat Üniversitesi Bilgisayar Mühendisliği Bölümü\'nde yürütülen "Sosyal Ağ Analizi" dersi** kapsamında, akademik sosyal ağ haritalaması yapmak amacıyla kullanılmaktadır.',
+                modal_warning_name: '❗ ÖNEMLİ BİLGİ: Bu çalışmada verileriniz **anonimleştirilmeyecektir**. Girişini yaptığınız **İsim, Soyisim ve diğer bağlantı bilgileri, dersin sunumu sırasında ve raporlarında açıkça görünecektir**.',
+                modal_purpose_2: 'Bu çalışma, ilgili dersin hocasından izin ve tam destek alınarak yürütülmektedir. Verileriniz, sadece bu akademik çalışmanın sınırları dahilinde kullanılacaktır.',
+                modal_kvkk_note: 'Veri girişine devam ederek, verilerinizin yukarıda belirtilen ve **anonimleştirilmeksizin** kullanılacak akademik amaçlar doğrultusunda işlenmesine **açıkça onay** vermiş olursunuz.',
+                modal_accept_btn: 'Anladım ve Onaylıyorum (Veri Girişine Başla)'
             },
             en: {
                 title: 'Academic Access Network - Data Entry',
@@ -309,10 +348,17 @@
                 placeholder_connectionName: 'Full name',
                 connection_warning: 'You can add unlimited connections.',
                 submit_btn: 'Submit My Data and Contribute',
-                add_connection: '+ Add New Connection',
                 submit_success: 'Your data has been successfully saved! Thank you for your contribution.',
                 profile_validation: 'Please fill in your First Name, Last Name, Class, and Department information completely.',
-                connection_validation: 'Please enter at least one valid connection (name, class, and department).'
+                connection_validation: 'Please enter at least one valid connection (name, class, and department).',
+                // New Modal Translations
+                modal_title: '🔒 Information and Consent',
+                modal_greeting: 'Dear User,',
+                modal_purpose_1: 'The data collected on this platform (First Name, Last Name, Class, Department, and Connection Information) is used for the purpose of academic social network mapping within the scope of the **"Social Network Analysis" course** carried out in the **Computer Engineering Department of Alaaddin Keykubat University**.',
+                modal_warning_name: '❗ IMPORTANT: Your data **will not be anonymized** in this study. The **First Name, Last Name, and other connection details** you enter **will be explicitly visible during the course presentation and in reports**.',
+                modal_purpose_2: 'This study is conducted with the permission and full support of the course instructor. Your data will be used strictly within the limits of this academic study.',
+                modal_kvkk_note: 'By proceeding with data entry, you **expressly consent** to the processing of your data for the academic purposes stated above, with the understanding that it **will not be anonymized**.',
+                modal_accept_btn: 'I Understand and Consent (Start Data Entry)'
             }
         };
 
@@ -331,14 +377,16 @@
 
         // Diğer bölüm inputunu göster/gizle (bağlantılar için)
         function toggleOtherDepartmentConn(selectElement) {
-            const parent = selectElement.closest('.row');
-            // 'connection-other-dept' sınıfını bulmak için parent'ın kardeş elemanlarını kontrol etmeliyiz.
-            // Bu, en güvenli yol değil, ancak DOM yapınızı korumak için uygun.
-            const otherContainer = parent.querySelector('.connection-other-dept');
-            if (selectElement.value === 'other') {
-                otherContainer.style.display = 'block';
-            } else {
-                otherContainer.style.display = 'none';
+            const row = selectElement.closest('.row'); // Seçimin bulunduğu .row'u bul
+            const otherContainer = row.nextElementSibling; // Doğrudan sonraki kardeşi al
+            
+            // Eğer sonraki kardeş doğru sınıfı içeriyorsa (güvenlik için kontrol)
+            if (otherContainer && otherContainer.classList.contains('connection-other-dept')) {
+                if (selectElement.value === 'other') {
+                    otherContainer.style.display = 'block';
+                } else {
+                    otherContainer.style.display = 'none';
+                }
             }
         }
 
@@ -367,15 +415,41 @@
                 if (dict[key] !== undefined) opt.textContent = dict[key];
             });
 
-            // update dynamic button styles
+            // --- Navbar Dil Butonları ---
             document.getElementById('btn-tr').classList.toggle('lang-active', lang === 'tr');
             document.getElementById('btn-en').classList.toggle('lang-active', lang === 'en');
+            // Navbar'da aktif olmayan butonu outline-secondary yap
+            document.getElementById('btn-tr').classList.remove(lang === 'tr' ? 'btn-outline-secondary' : 'btn-outline-primary');
+            document.getElementById('btn-tr').classList.add(lang === 'tr' ? 'btn-outline-primary' : 'btn-outline-secondary');
+            document.getElementById('btn-en').classList.remove(lang === 'en' ? 'btn-outline-secondary' : 'btn-outline-primary');
+            document.getElementById('btn-en').classList.add(lang === 'en' ? 'btn-outline-primary' : 'btn-outline-secondary');
+
+            // --- Modal Dil Butonları ---
+            const modalBtnTr = document.getElementById('modal-btn-tr');
+            const modalBtnEn = document.getElementById('modal-btn-en');
+            
+            if(modalBtnTr && modalBtnEn) {
+                 modalBtnTr.classList.toggle('lang-active', lang === 'tr');
+                 modalBtnEn.classList.toggle('lang-active', lang === 'en');
+                 
+                 // Renkleri beyaz/primer olarak ayarla (Bootstrap 5'te modal başlığındaki butonlar için)
+                 modalBtnTr.classList.remove('btn-outline-light', 'btn-outline-primary');
+                 modalBtnEn.classList.remove('btn-outline-light', 'btn-outline-primary');
+
+                 modalBtnTr.classList.add(lang === 'tr' ? 'btn-outline-light' : 'btn-outline-primary');
+                 modalBtnEn.classList.add(lang === 'en' ? 'btn-outline-light' : 'btn-outline-primary');
+            }
 
             // update any buttons that have fixed text
             const addBtn = document.getElementById('add-connection-btn');
             if (addBtn) addBtn.textContent = dict.add_connection || dict.add_connection;
             const submitBtn = document.getElementById('submit-btn');
             if (submitBtn) submitBtn.textContent = dict.submit_btn || dict.submit_btn;
+
+            // Modal butonu çevirisi
+            const modalAcceptBtn = document.querySelector('#consentModal .btn-lg');
+            if (modalAcceptBtn) modalAcceptBtn.textContent = dict.modal_accept_btn;
+
 
             window.currentLang = lang;
             try { localStorage.setItem('lang', lang); } catch (e) {}
@@ -399,8 +473,7 @@
             const lang = window.currentLang || (localStorage.getItem('lang') || 'tr');
             const dict = translations[lang];
 
-            const newField = document.createElement('div');
-            newField.innerHTML = `
+            const newFieldHTML = `
                 <h4 class="fs-5 mt-4 mb-3">${dict.connection} #${currentCount}</h4>
                 <div class="row g-3 mb-4">
                     <div class="col-sm-5 col-md-4">
@@ -449,8 +522,11 @@
                     </div>
                 </div>
             `;
-            container.appendChild(newField);
-
+            
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = newFieldHTML.trim();
+            container.appendChild(tempDiv.firstChild); // Doğrudan içeriği ekle
+            
             // Bilgilendirme metnini güncelle (çeviri destekli)
             const warn = document.getElementById('connection-warning');
             if (warn) warn.textContent = dict.connection_warning || dict.connection_warning;
@@ -466,7 +542,6 @@
             const surname = document.getElementById('lastName').value.trim();
             const class_year = document.getElementById('currentClass').value;
             
-            // Bölüm bilgisini al (öncelik varsayılanlarda, yoksa "diğer" inputundan)
             let department = document.getElementById('currentDepartment').value;
             if (department === 'other') {
                 const otherDept = document.getElementById('otherDepartment').value.trim();
@@ -474,7 +549,7 @@
                     alert(validationMessage);
                     return;
                 }
-                department = otherDept; // Elle yazılan bölüm
+                department = otherDept;
             }
 
             // 1. Profil Doğrulaması
@@ -487,7 +562,6 @@
             const names = document.querySelectorAll('.connection-name');
             const classes = document.querySelectorAll('.connection-class');
             const departments = document.querySelectorAll('.connection-department');
-            const otherDepartments = document.querySelectorAll('.connection-other-department');
 
             let hasValidConnection = false;
 
@@ -496,12 +570,17 @@
                 const target_class_year = classes[i].value;
                 let target_department = departments[i].value;
 
-                // Eğer "other" seçildiyse, yazılan değeri al
+                const departmentRow = departments[i].closest('.row');
+                let otherDeptInput = null;
+
+                if (departmentRow) {
+                    const nextSibling = departmentRow.nextElementSibling;
+                    if (nextSibling && nextSibling.classList.contains('connection-other-dept')) {
+                        otherDeptInput = nextSibling.querySelector('.connection-other-department');
+                    }
+                }
+
                 if (target_department === 'other') {
-                    // otherDepartments[i] değişkeni, i. bağlantı sırasındaki diğer bölüm inputunu temsil etmelidir.
-                    // DOM yapısını daha güvenli sorgulamak için bir düzenleme gerekebilir.
-                    // Şimdilik varsayalım:
-                    const otherDeptInput = document.querySelectorAll('.connection-other-department')[i];
                     const otherDeptValue = otherDeptInput ? otherDeptInput.value.trim() : '';
                     
                     if (otherDeptValue) {
@@ -511,7 +590,6 @@
                     }
                 }
                 
-                // Sadece geçerli, doldurulmuş bağlantıları kaydet
                 if (target_name_text && target_class_year && target_department) {
                     connections.push({
                         target_name_text: target_name_text,
@@ -528,7 +606,6 @@
                  return;
             }
 
-            // Oluşan JSON Verisi (Backend'in beklediği tek bir JSON objesi)
             const submissionData = {
                 student_data: {
                     name: name,
@@ -539,33 +616,63 @@
                 connections_data: connections
             };
 
-            // 3. Gönderim İşlemi (JSON olarak göndermek daha temizdir)
+            // 3. Gönderim İşlemi (Simülasyon)
             try {
-                const res = await fetch('/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(submissionData)
-                });
+                console.log('Gönderilecek Veri:', submissionData);
+                
+                // SIMULATED RESPONSE
+                await new Promise(resolve => setTimeout(resolve, 500)); 
+                
+                alert(translations[currentLang].submit_success);
+                // window.location.reload(); 
             
-                if (res.ok) {
-                    alert(translations[currentLang].submit_success);
-                    window.location.reload(); 
-                } else {
-                    const errorJson = await res.json().catch(() => ({ message: 'Bilinmeyen sunucu hatası.' }));
-                    alert('Sunucu Hatası: ' + (errorJson.message || 'Veri kaydedilemedi.'));
-                }
             } catch (err) {
                 console.error('Submit error:', err);
                 alert('İstek gönderilirken ağ hatası oluştu. Konsolu kontrol edin.');
             }
         }
 
+        // --- Yeni Modal Fonksiyonları ---
+        let consentModalInstance;
+
+        // Onay butonuna basıldığında çağrılır
+        function acceptConsent() {
+            try {
+                localStorage.setItem('hasAcceptedConsent', 'true');
+                if (consentModalInstance) {
+                    consentModalInstance.hide();
+                }
+                document.body.classList.remove('modal-open'); 
+            } catch (e) {
+                console.error("Local storage error:", e);
+                alert("Tarayıcınız LocalStorage'ı desteklemiyor veya devre dışı. Lütfen ayarlardan kontrol edin.");
+            }
+        }
+
         // Başlangıçta bulunan ve locale yükleyen kod
         document.addEventListener('DOMContentLoaded', () => {
-            const saved = localStorage.getItem('lang') || 'tr';
-            applyTranslations(saved);
+            const savedLang = localStorage.getItem('lang') || 'tr';
+            applyTranslations(savedLang);
+
+            // Sayfa yüklendiğinde Modalı göster
+            const hasAccepted = localStorage.getItem('hasAcceptedConsent');
+            const consentModalElement = document.getElementById('consentModal');
+
+            // Bootstrap Modal'ı DOMContentLoaded'de başlat
+            consentModalInstance = new bootstrap.Modal(consentModalElement, {
+                backdrop: 'static', 
+                keyboard: false      
+            });
+
+            if (!hasAccepted) {
+                // Onay yoksa göster
+                consentModalInstance.show();
+            } else {
+                // Onaylanmışsa gizli tut
+                consentModalInstance.hide();
+                // Sayfa içeriğinin görünür olduğundan emin olmak için
+                document.body.classList.remove('modal-open');
+            }
         });
     </script>
 </body>
