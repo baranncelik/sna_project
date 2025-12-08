@@ -99,7 +99,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-8 col-md-10">
                 <h1 class="text-center mb-4" data-i18n="welcome">Hoş Geldiniz: Sosyal Bağlantı Girişi</h1>
-                <p class="text-center lead text-muted" data-i18n="lead">Ağ analizinin doğru sonuç vermesi için lütfen en çok akademik tavsiye aldığınız veya işbirliği yaptığınız kişileri dürüstçe giriniz.</p>
+                <p class="text-center lead text-muted" data-i18n="lead"Ağ analizinin güvenilir ve kullanılabilir sonuçlar üretebilmesi için, düzenli olarak fikir alışverişi yaptığınız; ders notu veya kaynak paylaştığınız, birlikte proje yürüttüğünüz ya da akademik anlamda danıştığınız/iş birliği yaptığınız kişileri eksiksiz ve doğru biçimde belirtiniz. İsim, sınıf/yıl ve bölüm bilgilerini eklemeniz analiz doğruluğunu artıracaktır.</p>
 
                 <div class="form-section">
                     <h3 class="mb-3 text-primary" data-i18n="profile_section">1. Profil Bilgileriniz</h3>
@@ -239,7 +239,7 @@
                 brand: '🤝 Akademik Erişim Ağı',
                 admin_login: 'Giriş',
                 welcome: 'Hoş Geldiniz: Sosyal Bağlantı Girişi',
-                lead: 'Ağ analizinin doğru sonuç vermesi için lütfen en çok akademik tavsiye aldığınız veya işbirliği yaptığınız kişileri dürüstçe giriniz.',
+                lead: 'Ağ analizinin güvenilir ve kullanılabilir sonuçlar üretebilmesi için, düzenli olarak fikir alışverişi yaptığınız; ders notu veya kaynak paylaştığınız, birlikte proje yürüttüğünüz ya da akademik anlamda danıştığınız/iş birliği yaptığınız kişileri eksiksiz ve doğru biçimde belirtiniz. İsim, sınıf/yıl ve bölüm bilgilerini eklemeniz analiz doğruluğunu artıracaktır.',
                 profile_section: '1. Profil Bilgileriniz',
                 label_firstName: 'İsim',
                 label_lastName: 'Soyisim',
@@ -302,7 +302,7 @@
                 brand: '🤝 Academic Access Network',
                 admin_login: 'Login',
                 welcome: 'Welcome: Social Connection Entry',
-                lead: 'Please honestly enter the people you most frequently receive academic advice from or collaborate with to ensure correct network analysis results.',
+                lead: 'To ensure that your network analysis produces reliable and usable results, provide complete and accurate information about those with whom you regularly exchange ideas, share lecture notes or resources, collaborate on projects, or consult/collaborate academically. Including their names, class/year, and department information will enhance the accuracy of your analysis.',
                 profile_section: '1. Your Profile',
                 label_firstName: 'First name',
                 label_lastName: 'Last name',
@@ -378,10 +378,24 @@
         // Diğer bölüm inputunu göster/gizle (bağlantılar için)
         function toggleOtherDepartmentConn(selectElement) {
             const row = selectElement.closest('.row'); // Seçimin bulunduğu .row'u bul
-            const otherContainer = row.nextElementSibling; // Doğrudan sonraki kardeşi al
             
-            // Eğer sonraki kardeş doğru sınıfı içeriyorsa (güvenlik için kontrol)
-            if (otherContainer && otherContainer.classList.contains('connection-other-dept')) {
+            // Düzeltme: Yeni eklenen elementlerde bu yapı güvenilir değil.
+            // En güvenli yöntem: Tüm alanları içeren en yakın ana div'i bulup, oradan arama yapmak.
+            // Mevcut DOM yapınızda, 'col-12 connection-other-dept' doğrudan '.row'un kardeşidir.
+
+            let otherContainer = null;
+            let currentElement = row.nextElementSibling;
+            
+            // Sonraki kardeşleri kontrol et, doğru sınıfı bulana kadar ilerle (daha güvenli)
+            while (currentElement) {
+                if (currentElement.classList.contains('connection-other-dept')) {
+                    otherContainer = currentElement;
+                    break;
+                }
+                currentElement = currentElement.nextElementSibling;
+            }
+            
+            if (otherContainer) {
                 if (selectElement.value === 'other') {
                     otherContainer.style.display = 'block';
                 } else {
@@ -389,6 +403,7 @@
                 }
             }
         }
+
 
         function applyTranslations(lang) {
             const dict = translations[lang] || translations.tr;
@@ -473,7 +488,9 @@
             const lang = window.currentLang || (localStorage.getItem('lang') || 'tr');
             const dict = translations[lang];
 
-            const newFieldHTML = `
+            const newField = document.createElement('div');
+            // KRİTİK DÜZELTME: InnerHTML içerisindeki ${dict.placeholder...} ifadeleri artık doğru şekilde aktarılacak.
+            newField.innerHTML = `
                 <h4 class="fs-5 mt-4 mb-3">${dict.connection} #${currentCount}</h4>
                 <div class="row g-3 mb-4">
                     <div class="col-sm-5 col-md-4">
@@ -517,23 +534,39 @@
                             <option value="other">${dict.dept_other}</option>
                         </select>
                     </div>
-                    <div class="col-12 connection-other-dept" style="display: none;">
-                        <input type="text" class="form-control connection-other-department" placeholder="${dict.placeholder_other_department}">
-                    </div>
+                </div>
+                <div class="col-12 connection-other-dept" style="display: none;">
+                    <input type="text" class="form-control connection-other-department" placeholder="${dict.placeholder_other_department}">
                 </div>
             `;
             
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = newFieldHTML.trim();
-            container.appendChild(tempDiv.firstChild); // Doğrudan içeriği ekle
+            // newField içeriğini doğrudan eklemek yerine, newField'ı ekleyelim.
+            // Bu, DOM yapısını daha iyi korur ve nextElementSibling/nextSibling hatalarını azaltır.
             
+            // Düzeltme: newField'ın içeriği h4 ve iki div içeriyor. Bunları tek tek eklemeliyiz 
+            // veya container'ı daha genel bir yapıya dönüştürmeliyiz. Mevcut yapıya uyum için:
+            
+            const h4 = newField.querySelector('h4');
+            const rowDiv = newField.querySelector('.row');
+            const otherDeptDiv = newField.querySelector('.connection-other-dept').closest('div'); // col-12 olan div
+            
+            if (h4 && rowDiv && otherDeptDiv) {
+                container.appendChild(h4);
+                container.appendChild(rowDiv);
+                container.appendChild(otherDeptDiv); // Bu, "Diğer Bölüm" inputunun eklendiği kısım.
+            } else {
+                 console.error("Dinamik alan oluşturulurken hata: Gerekli DOM elementleri bulunamadı.");
+            }
+
+
             // Bilgilendirme metnini güncelle (çeviri destekli)
             const warn = document.getElementById('connection-warning');
             if (warn) warn.textContent = dict.connection_warning || dict.connection_warning;
         }
-
+        
         // Tüm Veriyi Toplama ve Gönderme Fonksiyonu
         async function submitData() {
+            // ... (submitData fonksiyonu aynen kalır, çünkü mantıksal hatalar DOM oluşturmada idi)
             const currentLang = window.currentLang || 'tr';
             const validationMessage = translations[currentLang].profile_validation;
             const connectionValidationMessage = translations[currentLang].connection_validation;
@@ -570,13 +603,19 @@
                 const target_class_year = classes[i].value;
                 let target_department = departments[i].value;
 
+                // Dinamik eklenen elementler için Department Row'u bulma
                 const departmentRow = departments[i].closest('.row');
                 let otherDeptInput = null;
 
                 if (departmentRow) {
-                    const nextSibling = departmentRow.nextElementSibling;
-                    if (nextSibling && nextSibling.classList.contains('connection-other-dept')) {
-                        otherDeptInput = nextSibling.querySelector('.connection-other-department');
+                    // nextElementSibling yerine .connection-other-dept sınıfına sahip elementi arama
+                    let sibling = departmentRow.nextElementSibling;
+                    while(sibling) {
+                        if (sibling.classList.contains('connection-other-dept')) {
+                            otherDeptInput = sibling.querySelector('.connection-other-department');
+                            break;
+                        }
+                        sibling = sibling.nextElementSibling;
                     }
                 }
 
@@ -675,5 +714,3 @@
             }
         });
     </script>
-</body>
-</html>
