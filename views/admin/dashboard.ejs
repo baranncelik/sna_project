@@ -20,13 +20,21 @@
             background-color: #007bff;
             color: white;
         }
+        /* Metric Kartları için daha renkli bir set */
         .metric-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 20px;
         }
+        .metric-card.primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .metric-card.secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .metric-card.info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .metric-card.success { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .metric-card.warning { background: linear-gradient(135deg, #ffc371 0%, #ff5e3a 100%); }
+        .metric-card.danger { background: linear-gradient(135deg, #f77062 0%, #fe5196 100%); }
+
+
         .metric-value {
             font-size: 2rem;
             font-weight: bold;
@@ -58,7 +66,8 @@
         <h2 class="mb-4">Ağ Analizi Sonuçları ve Görselleştirme</h2>
 
         <div class="row mb-4">
-            <div class="col-sm-6 col-md-4"> <label for="departmentFilter" class="form-label fw-bold">🎓 Bölüm Filtresi:</label>
+            <div class="col-sm-6 col-md-4"> 
+                <label for="departmentFilter" class="form-label fw-bold">🎓 Bölüm Filtresi:</label>
                 <select id="departmentFilter" class="form-select">
                     <option value="all">Tüm Bölümler</option>
                     <% networkData.allDepartments.forEach(dept => { %>
@@ -66,7 +75,8 @@
                     <% }); %>
                 </select>
             </div>
-            <div class="col-sm-6 col-md-8 d-flex align-items-end"> <div>
+            <div class="col-sm-6 col-md-8 d-flex align-items-end"> 
+                <div>
                     <small class="text-muted">
                         <strong>Seçili:</strong> <span id="filteredStats">Tüm bölümler gösteriliyor</span>
                     </small>
@@ -76,38 +86,67 @@
 
         <div class="btn-group mb-4 btn-group-wrap" role="group" aria-label="Ağ Görünümü Seçenekleri">
             <button type="button" class="btn btn-outline-dark btn-sna active" data-view="overall">1. Genel Ağ Görünümü</button>
-            <button type="button" class="btn btn-outline-dark btn-sna" data-view="centrality">2. Merkezilik Skorları</button>
             <button type="button" class="btn btn-outline-dark btn-sna" data-view="raw-data">4. Ham Veri Tablosu</button>
         </div>
 
         <div id="network-graph-container"></div>
 
+        <hr>
+
+        <h3>📈 Temel Ağ Metrikleri</h3>
         <div class="row mt-4">
             <div class="col-sm-6 col-md-3">
-                <div class="metric-card">
+                <div class="metric-card primary">
                     <div>Toplam Öğrenci</div>
-                    <div class="metric-value"><%= networkData.metrics.nodeCount %></div>
+                    <div class="metric-value" id="metric-nodeCount">0</div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-3">
-                <div class="metric-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="metric-card secondary">
                     <div>Toplam Bağlantı</div>
-                    <div class="metric-value"><%= networkData.metrics.edgeCount %></div>
+                    <div class="metric-value" id="metric-edgeCount">0</div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-3">
-                <div class="metric-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="metric-card info">
                     <div>Ortalama Derece</div>
-                    <div class="metric-value"><%= networkData.metrics.avgDegree %></div>
+                    <div class="metric-value" id="metric-avgDegree">0.00</div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-3">
-                <div class="metric-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="metric-card success">
                     <div>Ağ Yoğunluğu</div>
-                    <div class="metric-value"><%= networkData.metrics.density %></div>
+                    <div class="metric-value" id="metric-density">0.00%</div>
                 </div>
             </div>
         </div>
+
+        <h3>🔬 İleri Düzey Sosyal Ağ Metrikleri</h3>
+        <div class="row mt-4">
+            <div class="col-sm-6 col-md-4">
+                <div class="metric-card warning">
+                    <div>Ortalama Yol Uzunluğu (APL)</div>
+                    <div class="metric-value" id="metric-avgPathLength">Hesaplanıyor...</div>
+                    <small>Ağda ortalama en kısa mesafe.</small>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="metric-card danger">
+                    <div>Ağ Çapı (Diameter)</div>
+                    <div class="metric-value" id="metric-diameter">Hesaplanıyor...</div>
+                    <small>En uzak iki düğüm arası mesafe (Ağın en uzun yolu).</small>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="metric-card primary">
+                    <div>Kümeleme Katsayısı (Clustering)</div>
+                    <div class="metric-value" id="metric-avgClustering">Hesaplanıyor...</div>
+                    <small>Düğümlerin ne kadar kümelenme eğiliminde olduğu.</small>
+                </div>
+            </div>
+        </div>
+
+        <hr>
 
         <div class="row mt-4">
             <div class="col-md-6">
@@ -116,31 +155,19 @@
                         <h5 class="mb-0">🥇 En Merkezi Öğrenciler (Top 10)</h5>
                     </div>
                     <div class="card-body">
-                        <div class="table-responsive"> <table class="table table-sm table-striped">
+                        <div class="table-responsive"> 
+                            <table class="table table-sm table-striped">
                                 <thead>
                                     <tr>
                                         <th>#</th>
                                         <th>Öğrenci</th>
-                                        <th>Sınıf</th>
-                                        <th>Bölüm</th>
-                                        <th>Derece</th>
+                                        <th>Yakınlık</th>
+                                        <th>Arasıdağlık</th>
                                         <th>Gelen</th>
-                                        <th>Giden</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <% networkData.topStudents.forEach((student, index) => { %>
-                                    <tr>
-                                        <td><strong><%= index + 1 %></strong></td>
-                                        <td><%= student.label %></td>
-                                        <td><span class="badge bg-info"><%= student.group %></span></td>
-                                        <td><small><%= student.department || 'N/A' %></small></td>
-                                        <td><strong><%= student.degree %></strong></td>
-                                        <td><%= student.inDegree %></td>
-                                        <td><%= student.outDegree %></td>
-                                    </tr>
-                                    <% }); %>
-                                </tbody>
+                                <tbody id="top-students-table-body">
+                                    </tbody>
                             </table>
                         </div>
                     </div>
@@ -151,7 +178,7 @@
                     <div class="card-header bg-success text-white">
                         <h5 class="mb-0">📊 Sınıf Dağılımı</h5>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body" id="class-distribution-card">
                         <% Object.entries(networkData.classCounts).forEach(([classYear, count]) => { %>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span><strong>Sınıf <%= classYear %>:</strong></span>
@@ -169,10 +196,11 @@
                     <div class="card-header bg-warning text-dark">
                         <h5 class="mb-0">🎓 Bölüm Dağılımı</h5>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body" id="department-distribution-card">
                         <div class="row">
                             <% Object.entries(networkData.departmentCounts).sort((a, b) => b[1] - a[1]).forEach(([dept, count]) => { %>
-                                <div class="col-6 col-md-3 mb-2"> <div class="d-flex justify-content-between align-items-center">
+                                <div class="col-6 col-md-3 mb-2"> 
+                                    <div class="d-flex justify-content-between align-items-center">
                                         <span><strong><%= dept.charAt(0).toUpperCase() + dept.slice(1) %>:</strong></span>
                                         <span class="badge bg-warning text-dark"><%= count %></span>
                                     </div>
@@ -191,31 +219,23 @@
                         <h5 class="mb-0">📋 Ham Veri Tablosu</h5>
                     </div>
                     <div class="card-body" style="max-height: 500px; overflow-y: auto;">
-                        <div class="table-responsive"> <table class="table table-sm table-bordered">
+                        <div class="table-responsive"> 
+                            <table class="table table-sm table-bordered">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
                                         <th>Ad Soyad</th>
                                         <th>Sınıf</th>
                                         <th>Bölüm</th>
-                                        <th>Toplam Derece</th>
-                                        <th>Gelen Bağlantılar</th>
-                                        <th>Giden Bağlantılar</th>
+                                        <th>Derece</th>
+                                        <th>Yakınlık</th>
+                                        <th>Arasıdağlık</th>
+                                        <th>Gelen</th>
+                                        <th>Giden</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <% networkData.nodes.forEach(node => { %>
-                                    <tr>
-                                        <td><%= node.id %></td>
-                                        <td><%= node.label %></td>
-                                        <td><%= node.group %></td>
-                                        <td><%= node.department || 'Bilinmiyor' %></td>
-                                        <td><strong><%= node.degree %></strong></td>
-                                        <td><%= node.inDegree %></td>
-                                        <td><%= node.outDegree %></td>
-                                    </tr>
-                                    <% }); %>
-                                </tbody>
+                                <tbody id="raw-data-table-body">
+                                    </tbody>
                             </table>
                         </div>
                     </div>
@@ -230,22 +250,220 @@
     <script>
         const allNodesData = <%- JSON.stringify(networkData.nodes) %>;
         const allEdgesData = <%- JSON.stringify(networkData.edges) %>;
-        
+        const originalClassCounts = <%- JSON.stringify(networkData.classCounts) %>;
+        const originalDepartmentCounts = <%- JSON.stringify(networkData.departmentCounts) %>;
+
         let currentDepartmentFilter = 'all';
         let network = null;
         const container = document.getElementById('network-graph-container');
         const buttons = document.querySelectorAll('.btn-sna');
         const departmentFilter = document.getElementById('departmentFilter');
+        
+        let calculatedMetrics = {}; // Metrik sonuçlarını saklamak için
+
+        // =================================================================================
+        // 1. SNA METRİK HESAPLAMA FONKSİYONLARI (BFS Temelli)
+        // =================================================================================
+        
+        // En kısa yolu (mesafe) bulmak için Breadth-First Search (BFS) kullanır
+        function runBFS(startNodeId, nodes, edges) {
+            const nodeIds = nodes.map(n => n.id);
+            const N = nodeIds.length;
+            const adj = {}; // Komşuluk listesi (Adjacency List)
+            const nodeMap = {}; // ID'den düğüm objesine harita
+
+            nodeIds.forEach(id => {
+                adj[id] = [];
+                nodeMap[id] = nodes.find(n => n.id === id);
+            });
+
+            edges.forEach(edge => {
+                adj[edge.from].push(edge.to);
+            });
+
+            const distances = {};
+            const shortestPaths = {}; // En kısa yolların sayısı
+            const queue = [startNodeId];
+            
+            nodeIds.forEach(id => {
+                distances[id] = -1;
+                shortestPaths[id] = 0;
+            });
+            distances[startNodeId] = 0;
+            shortestPaths[startNodeId] = 1;
+
+            const visitedOrder = []; // Arasıdağlık için sıra
+
+            while (queue.length > 0) {
+                const u = queue.shift();
+                visitedOrder.push(u);
+
+                adj[u].forEach(v => {
+                    if (distances[v] === -1) {
+                        // İlk kez ziyaret ediliyor
+                        distances[v] = distances[u] + 1;
+                        shortestPaths[v] = shortestPaths[u];
+                        queue.push(v);
+                    } else if (distances[v] === distances[u] + 1) {
+                        // Aynı mesafede başka bir en kısa yol bulundu
+                        shortestPaths[v] += shortestPaths[u];
+                    }
+                });
+            }
+
+            return { distances, shortestPaths, visitedOrder: visitedOrder.reverse() };
+        }
+
+        function calculateSNAMetrics(nodes, edges) {
+            const N = nodes.length;
+            if (N === 0) {
+                return { 
+                    nodes: [], avgPathLength: 0, diameter: 0, avgClustering: 0, 
+                    nodeCount: 0, edgeCount: 0, avgDegree: 0, density: 0
+                };
+            }
+
+            let totalDistance = 0;
+            let maxDistance = 0;
+            let totalPairs = 0;
+            
+            // Arasıdağlık (Betweenness) hesaplaması için ön hazırlık
+            const betweenness = {};
+            nodes.forEach(node => betweenness[node.id] = 0);
+            
+            // Kümeleme Katsayısı (Clustering Coefficient) hesaplaması için ön hazırlık
+            const clusteringCoeff = {};
+            let totalClustering = 0;
+            const adj = {};
+            nodes.forEach(n => adj[n.id] = new Set());
+            edges.forEach(e => {
+                adj[e.from].add(e.to);
+                // NOT: Bu sosyal ağ yönlü (directed) olduğu için kümeleme katsayısı daha karmaşıktır.
+                // Basitlik ve gösterim için şimdilik yönlü ağlar için temel Derece/Yoğunluk metriklerini kullanacağız. 
+                // Gerçek bir SNA uygulamasında, yoğunluk ve kümeleme yönlü ağa özel hesaplanmalıdır.
+                // Bu örnekte, Basitleştirilmiş Yönlü Kümeleme Katsayısını (Directed Clustering) kullanacağız:
+            });
+            
+
+            // Yakınlık ve Arasıdağlık hesaplaması
+            nodes.forEach(startNode => {
+                const { distances, shortestPaths, visitedOrder } = runBFS(startNode.id, nodes, edges);
+                
+                let sumOfDistances = 0;
+                let unreachableCount = 0; // Ulaşılamayan düğümler
+
+                // Yakınlık (Closeness) Hesaplaması
+                nodes.forEach(targetNode => {
+                    if (startNode.id !== targetNode.id) {
+                        const dist = distances[targetNode.id];
+                        if (dist !== -1) {
+                            sumOfDistances += dist;
+                            totalDistance += dist;
+                            totalPairs++;
+                            maxDistance = Math.max(maxDistance, dist);
+                        } else {
+                            unreachableCount++;
+                        }
+                    }
+                });
+
+                // Normalleştirilmiş Yakınlık (N-1) / SumOfDistances
+                startNode.closeness = sumOfDistances > 0 ? ((N - 1) / sumOfDistances) : 0;
+                
+                // Arasıdağlık için bağımlılık (Dependency) hesaplaması
+                const dependency = {};
+                nodes.forEach(node => dependency[node.id] = 0);
+
+                visitedOrder.forEach(w => {
+                    if (w === startNode.id) return;
+
+                    adj[w].forEach(v => {
+                        if (distances[v] === distances[w] - 1) {
+                            const ratio = shortestPaths[v] / shortestPaths[w];
+                            dependency[v] += shortestPaths[v] / shortestPaths[w] * (1 + dependency[w]);
+                        }
+                    });
+                    if (w !== startNode.id) {
+                        betweenness[w] += dependency[w];
+                    }
+                });
+            });
+
+            // Arasıdağlık Normalizasyonu (Yönlü Ağ)
+            const normalizationFactor = N > 2 ? ((N - 1) * (N - 2)) : 1; 
+            nodes.forEach(node => {
+                node.betweenness = betweenness[node.id] / normalizationFactor;
+            });
+            
+            // Kümeleme Katsayısı Hesaplaması (Basitleştirilmiş Yönlü Ağ)
+            // C_i = (Üçgen Sayısı) / (Potansiyel Üçgen Sayısı)
+            nodes.forEach(node => {
+                const neighbors = Array.from(new Set([...adj[node.id], ...Object.keys(adj).filter(k => adj[k].has(node.id)).map(k => k)])); // Tüm komşular (gelen/giden)
+                const k_i = neighbors.length;
+                let triangles = 0;
+                
+                if (k_i >= 2) {
+                    neighbors.forEach(jId => {
+                        neighbors.forEach(lId => {
+                            if (jId !== lId) {
+                                // j -> l var mı? (yönlü ağ için)
+                                if (adj[jId].has(lId)) {
+                                    triangles++;
+                                }
+                            }
+                        });
+                    });
+                    // Yönlü ağ için potansiyel üçgen sayısı: k_i * (k_i - 1)
+                    clusteringCoeff[node.id] = triangles / (k_i * (k_i - 1));
+                    totalClustering += clusteringCoeff[node.id];
+                } else {
+                    clusteringCoeff[node.id] = 0;
+                }
+            });
+
+            // Metrikleri düğümlere ekle
+            const calculatedNodes = nodes.map(node => {
+                const original = allNodesData.find(n => n.id === node.id) || {};
+                return {
+                    ...original, // Orijinal verileri koru
+                    closeness: parseFloat(node.closeness.toFixed(4)),
+                    betweenness: parseFloat(node.betweenness.toFixed(4)),
+                    clustering: parseFloat(clusteringCoeff[node.id].toFixed(4))
+                };
+            });
+            
+            // Genel Metrikler
+            const avgPathLength = totalPairs > 0 ? (totalDistance / totalPairs) : 0;
+            const avgClustering = N > 0 ? (totalClustering / N) : 0;
+            const density = N > 1 ? (edges.length / (N * (N - 1))) : 0;
+
+            return {
+                nodes: calculatedNodes,
+                avgPathLength: parseFloat(avgPathLength.toFixed(3)),
+                diameter: maxDistance,
+                avgClustering: parseFloat(avgClustering.toFixed(3)),
+                nodeCount: N,
+                edgeCount: edges.length,
+                avgDegree: parseFloat((2 * edges.length / N).toFixed(2)),
+                density: parseFloat(density.toFixed(4))
+            };
+        }
+
+        // =================================================================================
+        // 2. GÖRÜNÜM VE GÜNCELLEME FONKSİYONLARI
+        // =================================================================================
 
         function getFilteredNetworkData() {
+            const nodesToUse = allNodesData.map(node => ({ ...node })); // Orjinal veriyi değiştirmemek için klonla
+
             if (currentDepartmentFilter === 'all') {
                 return {
-                    nodes: allNodesData,
+                    nodes: nodesToUse,
                     edges: allEdgesData
                 };
             }
 
-            const filteredNodes = allNodesData.filter(node => 
+            const filteredNodes = nodesToUse.filter(node => 
                 node.department && node.department.toLowerCase() === currentDepartmentFilter.toLowerCase()
             );
 
@@ -255,43 +473,73 @@
                 filteredNodeIds.has(edge.from) && filteredNodeIds.has(edge.to)
             );
 
-            updateFilteredStats(filteredNodes.length, filteredEdges.length);
-
+            // Filtreleme yapıldıktan sonra SNA metriklerini yeniden hesapla
+            calculatedMetrics = calculateSNAMetrics(filteredNodes, filteredEdges);
+            
+            updateMetricsDisplay();
+            
             return {
-                nodes: filteredNodes,
+                nodes: calculatedMetrics.nodes,
                 edges: filteredEdges
             };
         }
 
-        function updateFilteredStats(nodeCount, edgeCount) {
+        function updateMetricsDisplay() {
+            const metrics = calculatedMetrics;
+            
+            // Genel Ağ Metrikleri
+            document.getElementById('metric-nodeCount').textContent = metrics.nodeCount;
+            document.getElementById('metric-edgeCount').textContent = metrics.edgeCount;
+            document.getElementById('metric-avgDegree').textContent = metrics.avgDegree.toFixed(2);
+            document.getElementById('metric-density').textContent = (metrics.density * 100).toFixed(2) + '%';
+            
+            // İleri Düzey SNA Metrikleri
+            document.getElementById('metric-avgPathLength').textContent = metrics.avgPathLength.toFixed(3);
+            document.getElementById('metric-diameter').textContent = metrics.diameter;
+            document.getElementById('metric-avgClustering').textContent = metrics.avgClustering.toFixed(3);
+            
+            // Filtrelenmiş istatistikleri güncelle
             const statsElement = document.getElementById('filteredStats');
             if (currentDepartmentFilter === 'all') {
-                statsElement.textContent = `Tüm bölümler gösteriliyor (${allNodesData.length} öğrenci, ${allEdgesData.length} bağlantı)`;
+                statsElement.textContent = `Tüm bölümler gösteriliyor (${metrics.nodeCount} öğrenci, ${metrics.edgeCount} bağlantı)`;
             } else {
                 const deptName = currentDepartmentFilter.charAt(0).toUpperCase() + currentDepartmentFilter.slice(1);
-                statsElement.textContent = `${deptName} bölümü - ${nodeCount} öğrenci, ${edgeCount} bağlantı`;
+                statsElement.textContent = `${deptName} bölümü - ${metrics.nodeCount} öğrenci, ${metrics.edgeCount} bağlantı`;
             }
+            
+            updateTopStudentsTable(metrics.nodes);
+            updateRawDataTable(metrics.nodes);
         }
 
-        departmentFilter.addEventListener('change', function() {
-            currentDepartmentFilter = this.value;
-            
-            const activeButton = document.querySelector('.btn-sna.active');
-            const viewType = activeButton.getAttribute('data-view');
-            
-            if (viewType === 'raw-data') {
-                updateRawDataTable();
-            } else {
-                initNetwork(viewType);
-            }
-        });
-
-        function updateRawDataTable() {
-            const filteredData = getFilteredNetworkData();
-            const tbody = document.querySelector('#raw-data-section tbody');
-            
+        function updateTopStudentsTable(nodes) {
+            const tbody = document.getElementById('top-students-table-body');
             tbody.innerHTML = '';
-            filteredData.nodes.forEach(node => {
+            
+            // Yakınlık ve Arasıdağlığa göre sırala (Önce Yakınlık, sonra Arasıdağlık)
+            const sortedNodes = [...nodes].sort((a, b) => {
+                if (b.closeness !== a.closeness) return b.closeness - a.closeness;
+                return b.betweenness - a.betweenness;
+            }).slice(0, 10);
+            
+            sortedNodes.forEach((student, index) => {
+                const row = `
+                    <tr>
+                        <td><strong>${index + 1}</strong></td>
+                        <td>${student.label}</td>
+                        <td>${student.closeness.toFixed(4)}</td>
+                        <td>${student.betweenness.toFixed(4)}</td>
+                        <td>${student.inDegree}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateRawDataTable(nodes) {
+            const tbody = document.getElementById('raw-data-table-body');
+            tbody.innerHTML = '';
+            
+            nodes.forEach(node => {
                 const deptDisplay = node.department || 'Bilinmiyor';
                 const row = `
                     <tr>
@@ -300,6 +548,8 @@
                         <td>${node.group}</td>
                         <td>${deptDisplay}</td>
                         <td><strong>${node.degree}</strong></td>
+                        <td>${node.closeness.toFixed(4)}</td>
+                        <td>${node.betweenness.toFixed(4)}</td>
                         <td>${node.inDegree}</td>
                         <td>${node.outDegree}</td>
                     </tr>
@@ -307,30 +557,37 @@
                 tbody.innerHTML += row;
             });
         }
+        
+        departmentFilter.addEventListener('change', function() {
+            currentDepartmentFilter = this.value;
+            
+            const activeButton = document.querySelector('.btn-sna.active');
+            const viewType = activeButton.getAttribute('data-view');
+            
+            if (viewType === 'raw-data') {
+                getFilteredNetworkData(); // Sadece metrikleri hesapla
+                // Raw data tablosu metrikleri kullanacağı için ayrıca güncellemeye gerek yok.
+            } else {
+                initNetwork(viewType);
+            }
+        });
+
 
         const classColors = {
-            '1': '#FF6B6B',
-            '2': '#4ECDC4',
-            '3': '#45B7D1',
-            '4': '#FFA07A',
-            '5': '#98D8C8',
-            '6': '#F7DC6F',
-            '7': '#BB8FCE',
-            '8': '#85C1E2',
-            'prep': '#95A5A6'
+            '1': '#FF6B6B', '2': '#4ECDC4', '3': '#45B7D1', '4': '#FFA07A',
+            '5': '#98D8C8', '6': '#F7DC6F', 'prep': '#95A5A6'
         };
 
         function initNetwork(viewType) {
             const networkData = getFilteredNetworkData();
             
-            console.log('🔄 Network görünümü yükleniyor:', viewType);
-            console.log('📊 Filtered Nodes:', networkData.nodes.length);
-            console.log('🔗 Filtered Edges:', networkData.edges.length);
-            
             const nodes = new vis.DataSet(networkData.nodes.map(node => ({
                 ...node,
-                color: viewType === 'classes' ? classColors[node.group] || '#97C2FC' : undefined,
-                size: viewType === 'centrality' ? (node.degree * 3 + 10) : 20
+                // Yakınlık merkeziliğine göre renk/boyut verme (Örnek)
+                color: viewType === 'centrality' ? classColors[node.group] || '#97C2FC' : undefined,
+                // Yakınlık merkeziliğine göre boyut
+                size: viewType === 'centrality' ? (node.closeness * 100 + 10) : 20, 
+                title: `Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\nDerece: ${node.degree}\nYakınlık: ${node.closeness.toFixed(4)}\nArasıdağlık: ${node.betweenness.toFixed(4)}`
             })));
 
             const edges = new vis.DataSet(networkData.edges.map(edge => ({
@@ -342,29 +599,17 @@
             const data = { nodes, edges };
 
             const options = {
+                // ... (Mevcut vis.js ayarları)
                 nodes: {
                     shape: 'dot',
                     size: 20,
-                    font: {
-                        size: 12,
-                        color: '#000000',
-                        face: 'Arial'
-                    },
+                    font: { size: 12, color: '#000000', face: 'Arial' },
                     borderWidth: 2,
-                    shadow: {
-                        enabled: true,
-                        color: 'rgba(0,0,0,0.3)',
-                        size: 10,
-                        x: 3,
-                        y: 3
-                    },
+                    shadow: { enabled: true, color: 'rgba(0,0,0,0.3)', size: 10, x: 3, y: 3 },
                     color: {
                         border: '#2B7CE9',
                         background: '#97C2FC',
-                        highlight: {
-                            border: '#2B7CE9',
-                            background: '#D2E5FF'
-                        }
+                        highlight: { border: '#2B7CE9', background: '#D2E5FF' }
                     }
                 },
                 edges: {
@@ -375,25 +620,9 @@
                         hover: '#FF6B6B',
                         opacity: 0.8
                     },
-                    arrows: {
-                        to: { 
-                            enabled: true, 
-                            scaleFactor: 0.8,
-                            type: 'arrow'
-                        }
-                    },
-                    smooth: {
-                        enabled: true,
-                        type: 'dynamic',
-                        roundness: 0.5
-                    },
-                    shadow: {
-                        enabled: true,
-                        color: 'rgba(0,0,0,0.2)',
-                        size: 6,
-                        x: 2,
-                        y: 2
-                    }
+                    arrows: { to: { enabled: true, scaleFactor: 0.8, type: 'arrow' } },
+                    smooth: { enabled: true, type: 'dynamic', roundness: 0.5 },
+                    shadow: { enabled: true, color: 'rgba(0,0,0,0.2)', size: 6, x: 2, y: 2 }
                 },
                 physics: {
                     enabled: true,
@@ -405,22 +634,14 @@
                         damping: 0.2,
                         avoidOverlap: 0.5
                     },
-                    stabilization: {
-                        enabled: true,
-                        iterations: 200,
-                        updateInterval: 25
-                    },
+                    stabilization: { enabled: true, iterations: 200, updateInterval: 25 },
                     maxVelocity: 50,
                     minVelocity: 0.1,
                     solver: 'barnesHut'
                 },
-                interaction: {
-                    hover: true,
-                    tooltipDelay: 200,
-                    navigationButtons: true,
-                    keyboard: true
-                }
+                interaction: { hover: true, tooltipDelay: 200, navigationButtons: true, keyboard: true }
             };
+
 
             if (network !== null) {
                 network.destroy();
@@ -428,30 +649,18 @@
 
             network = new vis.Network(container, data, options);
             
-            console.log('✅ Network oluşturuldu. Edges count:', edges.length);
-
             network.once('stabilizationIterationsDone', function() {
-                console.log('🎯 Network stabilize edildi');
                 network.setOptions({ physics: false });
             });
-
+            
             network.on('click', function(params) {
-                console.log('Click event:', params);
                 if (params.nodes.length > 0) {
                     const nodeId = params.nodes[0];
                     const node = networkData.nodes.find(n => n.id === nodeId);
                     if (node) {
-                        const deptInfo = node.department ? `\nBölüm: ${node.department}` : '';
-                        alert(`Öğrenci: ${node.label}\nSınıf: ${node.group}${deptInfo}\nToplam Bağlantı: ${node.degree}\nGelen: ${node.inDegree}\nGiden: ${node.outDegree}`);
+                        alert(`Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\n\n--- Merkezilik Metrikleri ---\nToplam Derece: ${node.degree}\nYakınlık (Closeness): ${node.closeness.toFixed(4)}\nArasıdağlık (Betweenness): ${node.betweenness.toFixed(4)}\nKümeleme (Clustering): ${node.clustering.toFixed(4)}`);
                     }
                 }
-                if (params.edges.length > 0) {
-                    console.log('Edge clicked:', params.edges[0]);
-                }
-            });
-            
-            network.on('hoverEdge', function(params) {
-                console.log('Edge hovered:', params.edge);
             });
         }
 
@@ -465,7 +674,7 @@
                 if (viewType === 'raw-data') {
                     container.style.display = 'none';
                     document.getElementById('raw-data-section').style.display = 'block';
-                    updateRawDataTable();
+                    updateRawDataTable(calculatedMetrics.nodes);
                 } else {
                     container.style.display = 'block';
                     document.getElementById('raw-data-section').style.display = 'none';
@@ -473,9 +682,22 @@
                 }
             });
         });
+        
+        // =================================================================================
+        // 3. İLK BAŞLATMA
+        // =================================================================================
 
-        initNetwork('overall');
-        updateFilteredStats(allNodesData.length, allEdgesData.length);
+        document.addEventListener('DOMContentLoaded', () => {
+             // Tüm metrikleri başta hesapla ve sakla
+            calculatedMetrics = calculateSNAMetrics(allNodesData, allEdgesData);
+            
+            // Metrikleri ve tabloları doldur
+            updateMetricsDisplay();
+            
+            // Ağı oluştur
+            initNetwork('overall');
+        });
+
     </script>
 </body>
 </html>
