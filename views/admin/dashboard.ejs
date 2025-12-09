@@ -51,6 +51,60 @@
         .btn-group-wrap {
             flex-wrap: wrap; 
         }
+        /* Legend (Açıklama) Kutusu */
+        .network-legend {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-size: 12px;
+            max-width: 200px;
+        }
+        @media (max-width: 768px) {
+            .network-legend {
+                top: 10px;
+                right: 10px;
+                font-size: 10px;
+                padding: 10px;
+                max-width: 150px;
+            }
+        }
+        .network-legend h6 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        .legend-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid;
+            flex-shrink: 0;
+        }
+        .legend-arrow {
+            width: 30px;
+            height: 2px;
+            margin-right: 8px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .legend-arrow::after {
+            content: '▶';
+            position: absolute;
+            right: -5px;
+            top: -8px;
+            font-size: 10px;
+        }
     </style>
 </head>
 <body>
@@ -89,7 +143,61 @@
             <button type="button" class="btn btn-outline-dark btn-sna" data-view="raw-data">4. Ham Veri Tablosu</button>
         </div>
 
-        <div id="network-graph-container"></div>
+        <div id="network-graph-container" style="position: relative;">
+            <!-- Legend (Açıklama Kutusu) -->
+            <div class="network-legend">
+                <h6>🎨 Açıklama</h6>
+                
+                <div style="margin-bottom: 10px;">
+                    <strong style="font-size: 11px;">Düğüm Renkleri (Derece):</strong>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #B3D9FF; border-color: #B3D9FF;"></div>
+                    <span>0-5 bağlantı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #66B2FF; border-color: #66B2FF;"></div>
+                    <span>6-10 bağlantı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #3399FF; border-color: #3399FF;"></div>
+                    <span>11-15 bağlantı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #0066CC; border-color: #0066CC;"></div>
+                    <span>16-20 bağlantı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #003D7A; border-color: #003D7A;"></div>
+                    <span>20+ bağlantı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #28A745; border-color: #28A745;"></div>
+                    <span>⭐ En yüksek derece</span>
+                </div>
+                
+                <hr style="margin: 10px 0;">
+                
+                <div style="margin-bottom: 5px;">
+                    <strong style="font-size: 11px;">Bağlantılar:</strong>
+                </div>
+                <div class="legend-item">
+                    <div style="width: 30px; height: 2px; background-color: rgba(200, 200, 200, 0.4); margin-right: 8px; position: relative;">
+                        <div style="position: absolute; right: -3px; top: -6px; color: #999; font-size: 12px;">▶</div>
+                    </div>
+                    <span style="font-size: 10px;">Varsayılan (gri)</span>
+                </div>
+                <div class="legend-item">
+                    <div style="width: 30px; height: 3px; background-color: #FFC107; margin-right: 8px; position: relative;">
+                        <div style="position: absolute; right: -3px; top: -6px; color: #FFC107; font-size: 12px;">▶</div>
+                    </div>
+                    <span style="font-size: 10px;">� Hover (sarı)</span>
+                </div>
+                <div style="margin-top: 8px; font-size: 9px; color: #999; font-style: italic;">
+                    💡 Okların üzerine gelin
+                </div>
+            </div>
+        </div>
 
         <hr>
 
@@ -593,6 +701,70 @@
             '5': '#98D8C8', '6': '#F7DC6F', 'prep': '#95A5A6'
         };
 
+        // Derece bazlı renk ve boyut belirleme fonksiyonu
+        function getNodeStyleByDegree(degree, isTopNode) {
+            if (isTopNode) {
+                // En yüksek derece - Koyu Yeşil
+                return {
+                    color: {
+                        background: '#28A745',
+                        border: '#1E7E34',
+                        highlight: { background: '#218838', border: '#1E7E34' }
+                    },
+                    size: 40,
+                    borderWidth: 4
+                };
+            }
+            
+            // Derece bazlı gradient renklendirme
+            if (degree <= 5) {
+                return {
+                    color: {
+                        background: '#B3D9FF',
+                        border: '#80B3FF',
+                        highlight: { background: '#99C9FF', border: '#66A3FF' }
+                    },
+                    size: 15
+                };
+            } else if (degree <= 10) {
+                return {
+                    color: {
+                        background: '#66B2FF',
+                        border: '#3399FF',
+                        highlight: { background: '#4DA6FF', border: '#1A8CFF' }
+                    },
+                    size: 20
+                };
+            } else if (degree <= 15) {
+                return {
+                    color: {
+                        background: '#3399FF',
+                        border: '#0080FF',
+                        highlight: { background: '#1A8CFF', border: '#0066CC' }
+                    },
+                    size: 25
+                };
+            } else if (degree <= 20) {
+                return {
+                    color: {
+                        background: '#0066CC',
+                        border: '#004C99',
+                        highlight: { background: '#0059B3', border: '#003D7A' }
+                    },
+                    size: 30
+                };
+            } else {
+                return {
+                    color: {
+                        background: '#003D7A',
+                        border: '#002952',
+                        highlight: { background: '#003366', border: '#001A33' }
+                    },
+                    size: 35
+                };
+            }
+        }
+
         function initNetwork(viewType) {
             const networkData = getFilteredNetworkData();
             
@@ -605,45 +777,75 @@
                 return;
             }
             
-            const nodes = new vis.DataSet(networkData.nodes.map(node => ({
-                ...node,
-                color: viewType === 'centrality' ? classColors[node.group] || '#97C2FC' : undefined,
-                size: viewType === 'centrality' ? (node.closeness * 100 + 10) : 20, 
-                title: `Öğrenci: ${node.label}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\nDerece: ${node.degree}\nYakınlık: ${(node.closeness || 0).toFixed(4)}\nArasıdağlık: ${(node.betweenness || 0).toFixed(4)}`
-            })));
+            // En yüksek dereceye sahip düğümü bul
+            const maxDegree = Math.max(...networkData.nodes.map(n => n.degree || 0));
+            const topNodes = networkData.nodes.filter(n => (n.degree || 0) === maxDegree).map(n => n.id);
+            
+            const nodes = new vis.DataSet(networkData.nodes.map(node => {
+                const degree = node.degree || 0;
+                const isTopNode = topNodes.includes(node.id);
+                const style = getNodeStyleByDegree(degree, isTopNode);
+                
+                return {
+                    ...node,
+                    ...style,
+                    font: { 
+                        size: isTopNode ? 14 : 12, 
+                        color: '#000000', 
+                        face: 'Arial',
+                        bold: isTopNode
+                    },
+                    shadow: { 
+                        enabled: true, 
+                        color: isTopNode ? 'rgba(40, 167, 69, 0.5)' : 'rgba(0,0,0,0.3)', 
+                        size: isTopNode ? 15 : 10, 
+                        x: 3, 
+                        y: 3 
+                    },
+                    title: `⭐ ${node.label} ${isTopNode ? '(EN MERKEZİ)' : ''}\nSınıf: ${node.group}\nBölüm: ${node.department || 'N/A'}\n\n📊 Derece: ${degree}\n📥 Gelen: ${node.inDegree || 0}\n📤 Giden: ${node.outDegree || 0}\n🎯 Yakınlık: ${(node.closeness || 0).toFixed(4)}\n🔗 Arasıdağlık: ${(node.betweenness || 0).toFixed(4)}`
+                };
+            }));
 
-            const edges = new vis.DataSet(networkData.edges.map(edge => ({
-                ...edge,
-                width: 2,
-                color: { color: '#2B7CE9', highlight: '#FF0000', hover: '#FF0000' }
-            })));
+            const edges = new vis.DataSet(networkData.edges.map(edge => {
+                return {
+                    from: edge.from,
+                    to: edge.to,
+                    width: 2,
+                    color: 'rgba(245, 185, 190, 4.4)',
+                    arrows: { 
+                        to: { 
+                            enabled: true, 
+                            scaleFactor: 1.2,
+                            type: 'arrow'
+                        } 
+                    },
+                    chosen: {
+                        edge: function(values, id, selected, hovering) {
+                            if (hovering) {
+                                values.color = '#FFC107';  
+                                values.width = 3;
+                            }
+                        }
+                    },
+                    smooth: { enabled: true, type: 'dynamic', roundness: 0.5 },
+                    shadow: { enabled: true, color: 'rgba(0,0,0,0.1)', size: 3, x: 1, y: 1 }
+                };
+            }));
 
             const data = { nodes, edges };
 
             const options = {
                 nodes: {
                     shape: 'dot',
-                    size: 20,
                     font: { size: 12, color: '#000000', face: 'Arial' },
                     borderWidth: 2,
-                    shadow: { enabled: true, color: 'rgba(0,0,0,0.3)', size: 10, x: 3, y: 3 },
-                    color: {
-                        border: '#2B7CE9',
-                        background: '#97C2FC',
-                        highlight: { border: '#2B7CE9', background: '#D2E5FF' }
-                    }
+                    shadow: { enabled: true, color: 'rgba(0,0,0,0.3)', size: 10, x: 3, y: 3 }
                 },
                 edges: {
                     width: 2,
-                    color: { 
-                        color: '#2B7CE9', 
-                        highlight: '#FF0000',
-                        hover: '#FF6B6B',
-                        opacity: 0.8
-                    },
-                    arrows: { to: { enabled: true, scaleFactor: 0.8, type: 'arrow' } },
                     smooth: { enabled: true, type: 'dynamic', roundness: 0.5 },
-                    shadow: { enabled: true, color: 'rgba(0,0,0,0.2)', size: 6, x: 2, y: 2 }
+                    shadow: { enabled: true, color: 'rgba(0,0,0,0.15)', size: 4, x: 2, y: 2 },
+                    chosen: true
                 },
                 physics: {
                     enabled: true,
@@ -660,7 +862,13 @@
                     minVelocity: 0.1,
                     solver: 'barnesHut'
                 },
-                interaction: { hover: true, tooltipDelay: 200, navigationButtons: true, keyboard: true }
+                interaction: { 
+                    hover: true, 
+                    hoverConnectedEdges: false,
+                    tooltipDelay: 200, 
+                    navigationButtons: true, 
+                    keyboard: true 
+                }
             };
 
 
